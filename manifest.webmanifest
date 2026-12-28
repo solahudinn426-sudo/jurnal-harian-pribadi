@@ -1,0 +1,8 @@
+{
+  "name": "Jurnal Harian Pribadi",
+  "short_name": "Jurnal Harian",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#19345b"
+}
