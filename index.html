@@ -6,10 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#315b45">
 <link rel="manifest" href="manifest.webmanifest">
-<div class="brand">
-  ✦ Jurnal Harian Pribadi
-  <small>Muhamad Solahudin</small>
-</div>
+<title>Jurnal Harian Pribadi - Muhamad Solahudin</title>
+<style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 :root{--green:#315b45;--deep:#244634;--sage:#e5eee5;--cream:#f7f5ed;--white:#fffefa;--text:#29372e;--muted:#829087;--line:#e8e9df;--red:#b94e45}
 *{box-sizing:border-box}
@@ -19,7 +17,7 @@ button{cursor:pointer}
 header{background:var(--white);padding:17px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .headerin{max-width:1050px;margin:auto;display:flex;justify-content:space-between;align-items:center}
 .brand{font-family:'Playfair Display',serif;font-size:21px;color:var(--green);font-weight:700}
-.brand small{display:block;font:12px 'DM Sans';color:var(--muted);margin-top:3px}
+.brand small{display:block;font:12px 'DM Sans';color:var(--muted);margin-top:5px}
 .wrap{max-width:1050px;margin:auto;padding:28px 20px 110px}
 h1{font:700 30px 'Playfair Display',serif;color:var(--deep);margin:8px 0}
 h2{font-size:17px;margin:0 0 14px;color:var(--deep)}
@@ -50,20 +48,23 @@ p{line-height:1.65}
 .green{color:#347a50}.red{color:var(--red)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 @media(max-width:600px){
- .wrap{padding:22px 14px 100px}
- h1{font-size:26px}
- .card{padding:16px}
- .nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--line);padding:9px 5px;z-index:6;justify-content:space-around;margin:0;flex-wrap:nowrap}
- .nav button{font-size:11px;padding:10px 8px;flex:1}
- .grid{gap:8px}
- .stat{padding:13px}
+.wrap{padding:22px 14px 100px}
+h1{font-size:26px}
+.card{padding:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--line);padding:9px 5px;z-index:6;justify-content:space-around;margin:0;flex-wrap:nowrap}
+.nav button{font-size:11px;padding:10px 8px;flex:1}
+.grid{gap:8px}
+.stat{padding:13px}
 }
 </style>
 </head>
 <body>
 <header>
 <div class="headerin">
-<div class="brand">✦ Jurnal Harian Pribadi<small>Hidup tertata, hari bermakna.</small></div>
+<div class="brand">
+✦ Jurnal Harian Pribadi
+<small>Muhamad Solahudin</small>
+</div>
 <div style="color:var(--green);font-size:13px;font-weight:700">Ruang Pribadi</div>
 </div>
 </header>
@@ -132,7 +133,7 @@ ${box('Riwayat transaksi',d.transactions.slice().reverse().map((x,i)=>`<div clas
 if(page==='more')h=`
 <h1>Lainnya</h1><p class="muted">Kalender dan pengelolaan data jurnal.</p>
 ${box('Kalender catatan',`<div class="field"><label>Pilih tanggal</label><input type="date" id="cal" value="${today()}"></div><button class="btn soft" onclick="showDate()">Lihat catatan tanggal</button>`)}
-${box('Backup dan data',`<p class="muted">Simpan salinan data jurnal agar dapat dipulihkan jika diperlukan.</p><button class="btn" onclick="backup()">Ekspor backup</button><label class="btn soft" style="display:inline-block;margin-left:5px">Impor backup<input type="file" hidden accept="application/json" onchange="restore(event)"></label><hr><button class="btn danger" onclick="if(confirm('Hapus semua data? Pastikan sudah membuat backup.')){d={transactions:[],journals:[],tasks:[],health:[]};save()}">Hapus semua data</button>`)}
+${box('Backup dan data',`<p class="muted">Simpan salinan data jurnal agar dapat dipulihkan jika diperlukan.</p><button class="btn" onclick="backup()">Ekspor backup</button> <label class="btn soft" style="display:inline-block;margin-left:5px">Impor backup<input type="file" hidden accept="application/json" onchange="restore(event)"></label><hr><button class="btn danger" onclick="if(confirm('Hapus semua data? Pastikan sudah membuat backup.')){d={transactions:[],journals:[],tasks:[],health:[]};save()}">Hapus semua data</button>`)}
 ${box('Tentang jurnal',`<p class="muted">Jurnal Harian Pribadi · Ruang untuk mencatat perjalanan dan perkembangan diri.</p><p class="muted">Data disimpan di browser perangkat ini. Buat backup secara berkala dan hindari menyimpan informasi yang sangat sensitif.</p>`)}
 `;
 $('#app').innerHTML=h;
