@@ -1,6 +1,4 @@
-from pathlib import Path
 
-html = r'''<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -13,10 +11,10 @@ html = r'''<!doctype html>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 :root{--forest:#183d32;--forest2:#245746;--sage:#e5eee7;--cream:#f7f6ef;--paper:#fffefa;--gold:#c6a66b;--ink:#24352e;--muted:#7c8981;--line:#e5e9e2;--red:#b94e45;--green:#397c5a;--shadow:0 12px 34px rgba(28,61,48,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c6a66b88;outline-offset:2px}
-.topbar{height:72px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:5}
+.topbar{height:72px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:flex-start;padding:0 max(20px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;color:var(--forest);font-weight:800}.brandmark{width:42px;height:42px;border-radius:14px;background:var(--forest);color:#fff;display:grid;place-items:center;font-family:Georgia;font-size:24px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}
-.lockbtn,.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700}.lockbtn{background:var(--sage);color:var(--forest)}.btn{background:var(--forest);color:white}.btn:hover{background:var(--forest2)}.btn.soft{background:var(--sage);color:var(--forest)}.btn.gold{background:#f2ead9;color:#765b2d}.btn.danger{background:#f9e9e6;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px;border-radius:9px}
-.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;padding:26px 20px 60px}.sidebar{position:sticky;top:94px;align-self:start;background:var(--forest);border-radius:22px;padding:18px 12px;color:#fff;min-height:calc(100vh - 120px)}.side-label{font-size:10px;letter-spacing:1.5px;color:#a9c0b2;padding:14px 12px 7px;font-weight:800}.navbtn{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#d7e4dc;padding:12px;border-radius:12px;text-align:left;font-weight:600;margin:2px 0}.navbtn .ico{width:23px;text-align:center;font-size:17px}.navbtn.active,.navbtn:hover{background:#ffffff1b;color:#fff}.sidebar-note{font-size:11px;color:#b7c9bf;line-height:1.6;padding:18px 12px;margin-top:20px;border-top:1px solid #ffffff25}
+.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:700;background:var(--forest);color:white}.btn:hover{background:var(--forest2)}.btn.soft{background:var(--sage);color:var(--forest)}.btn.gold{background:#f2ead9;color:#765b2d}.btn.danger{background:#f9e9e6;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px;border-radius:9px}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;padding:26px 20px 60px}.sidebar{position:sticky;top:94px;align-self:start;background:var(--forest);border-radius:22px;padding:18px 12px;color:#fff;min-height:calc(100vh - 120px)}.side-label{font-size:10px;letter-spacing:1.5px;color:#a9c0b2;padding:14px 12px 7px;font-weight:800}.navbtn{width:100%;display:flex;align-items:center;gap:12px;border:0;background:var(--forest2);color:#e5eee7;padding:12px;border-radius:12px;text-align:left;font-weight:600;margin:5px 0}.navbtn .ico{width:23px;text-align:center;font-size:17px}.navbtn.active,.navbtn:hover{background:#47775e;color:#fff}.sidebar-note{font-size:11px;color:#b7c9bf;line-height:1.6;padding:18px 12px;margin-top:20px;border-top:1px solid #ffffff25}
 main{min-width:0}.welcome{background:linear-gradient(120deg,#183d32,#2c624d);color:#fff;border-radius:24px;padding:28px 30px;margin-bottom:22px;position:relative;overflow:hidden}.welcome:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff24;border-radius:50%;right:-40px;top:-100px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#c8d9cc;font-weight:800}.welcome h1{font:700 30px 'Playfair Display',Georgia;margin:8px 0}.welcome p{color:#d3e0d7;margin:0;font-size:13px}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 18px}.pagehead h1{font:700 29px 'Playfair Display',Georgia;color:var(--forest);margin:0}.sub{color:var(--muted);font-size:13px;margin:6px 0 0}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.card,.stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}.card h2{font-size:15px;color:var(--forest);margin:0 0 13px}.stat .label{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:24px;color:var(--forest);margin-top:6px}.stat .mini{font-size:11px;color:var(--muted);margin-top:4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;background:var(--sage);color:var(--forest);font-size:11px;font-weight:700}.progress{height:9px;background:#e9eee8;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#397c5a,#9bb78c);border-radius:20px}
@@ -26,21 +24,16 @@ main{min-width:0}.welcome{background:linear-gradient(120deg,#183d32,#2c624d);col
 .empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.divider{border:0;border-top:1px solid var(--line);margin:15px 0}
 .bottomnav{display:none}.overlay{position:fixed;inset:0;background:#0b211bd9;display:grid;place-items:center;padding:18px;z-index:20}.overlay.hidden{display:none}.modal{background:var(--paper);width:min(470px,100%);max-height:90vh;overflow:auto;padding:24px;border-radius:22px;box-shadow:0 20px 70px #0003}.modal h2{margin:0;color:var(--forest);font:700 23px 'Playfair Display',Georgia}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#203b30;color:white;padding:11px 17px;border-radius:30px;z-index:30;font-size:13px;box-shadow:var(--shadow)}.toast.hidden{display:none}
 .pinbox{text-align:center}.pinlogo{width:56px;height:56px;border-radius:18px;background:var(--forest);color:#fff;display:grid;place-items:center;font-size:30px;margin:0 auto 14px}.pininput{text-align:center;font-size:26px;letter-spacing:10px;max-width:240px}
-@media(max-width:850px){.layout{grid-template-columns:1fr;padding:18px 14px 90px}.sidebar{display:none}.topbar{height:64px;padding:0 15px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottomnav{display:flex;position:fixed;z-index:8;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));justify-content:space-around}.bottomnav button{border:0;background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}.bottomnav button b{font-size:18px}.bottomnav button.active{color:var(--forest);font-weight:800}.welcome{padding:23px}.welcome h1{font-size:25px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:18px 14px 90px}.sidebar{display:none}.topbar{height:64px;padding:0 15px}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bottomnav{display:flex;position:fixed;z-index:8;bottom:0;left:0;right:0;background:var(--forest);border-top:1px solid var(--forest2);padding:7px 4px calc(7px + env(safe-area-inset-bottom));justify-content:space-around}.bottomnav button{border:0;background:none;color:#c8d9cc;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}.bottomnav button b{font-size:18px}.bottomnav button.active{color:#fff;font-weight:800}.welcome{padding:23px}.welcome h1{font-size:25px}}
 @media(max-width:520px){.cards,.fieldgrid{grid-template-columns:1fr}.pagehead h1{font-size:25px}.card,.stat{padding:15px}.stat strong{font-size:21px}.welcome{border-radius:18px}.actions .btn{flex:1}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark">✎</div><div>Jurnal Harian Pribadi<small>Hidup tertata, hari bermakna.</small></div></div>
-  <button class="lockbtn" onclick="lockApp()">🔒 Kunci</button>
 </header>
 <div class="layout">
-  <aside class="sidebar">
-    <div class="side-label">MENU UTAMA</div>
-    <div id="sideNav"></div>
-    <div class="sidebar-note">Ruang pribadi untuk mencatat perjalanan, menjaga kebiasaan baik, dan bertumbuh setiap hari.</div>
-  </aside>
+  <aside class="sidebar"><div class="side-label">MENU UTAMA</div><div id="sideNav"></div><div class="sidebar-note">Ruang pribadi untuk mencatat perjalanan, menjaga kebiasaan baik, dan bertumbuh setiap hari.</div></aside>
   <main id="app"></main>
 </div>
 <nav class="bottomnav" id="bottomNav"></nav>
@@ -48,12 +41,7 @@ main{min-width:0}.welcome{background:linear-gradient(120deg,#183d32,#2c624d);col
 <script>
 'use strict';
 const K='jhp_data_v1', P='jhp_pin_v1';
-const MUTABAAH=[
-'Sholat Tahajud','Qobliyah Subuh','Sholat 5 waktu berjamaah','Dzikir pagi',
-'Sholat Dhuha','Qobliyah Zuhur', 'Ba’diyah Zuhur','Qobliyah Ashar',
-'Dzikir sore','Qobliyah Magrib','Ba’diyah Magrib','Qobliyah Isya',
-'Ba’diyah Isya','Tilawah minimal 5 lembar','Membaca buku minimal 1 lembar','Journaling'
-];
+const MUTABAAH=['Sholat Tahajud','Qobliyah Subuh','Sholat 5 waktu berjamaah','Dzikir pagi','Sholat Dhuha','Qobliyah Zuhur','Ba’diyah Zuhur','Qobliyah Ashar','Dzikir sore','Qobliyah Magrib','Ba’diyah Magrib','Qobliyah Isya','Ba’diyah Isya','Tilawah minimal 5 lembar','Membaca buku minimal 1 lembar','Journaling'];
 const MENU=[['home','⌂','Beranda'],['record','▤','Jurnal Pencatatan'],['sport','⌁','Olahraga'],['report','▥','Laporan'],['other','•••','Lainnya']];
 let d={transactions:[],journals:[],tasks:[],health:[],mutabaah:{},manifestations:[],evaluations:[],exercises:[]};
 let page='home',recordTab='mutabaah',reportTab='daily',unlocked=false;
@@ -78,46 +66,22 @@ function navHTML(){return MENU.map(([id,ic,label])=>`<button class="navbtn ${pag
 function renderNav(){$('#sideNav').innerHTML=navHTML();$('#bottomNav').innerHTML=MENU.map(([id,ic,label])=>`<button class="${page===id?'active':''}" onclick="go('${id}')"><b>${ic}</b>${label}</button>`).join('')}
 function box(title,body,extra=''){return `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`}
 function pageHead(title,sub,action=''){return `<div class="pagehead"><div><h1>${title}</h1><p class="sub">${sub}</p></div>${action}</div>`}
-function render(){
- if(!unlocked)return;renderNav();let out='';
- if(page==='home')out=homePage();
- if(page==='record')out=recordPage();
- if(page==='sport')out=sportPage();
- if(page==='report')out=reportPage();
- if(page==='other')out=otherPage();
- $('#app').innerHTML=out;
-}
+function render(){if(!unlocked)return;renderNav();let out='';if(page==='home')out=homePage();if(page==='record')out=recordPage();if(page==='sport')out=sportPage();if(page==='report')out=reportPage();if(page==='other')out=otherPage();$('#app').innerHTML=out}
 function go(p){page=p;render()}
 function homePage(){
  const n=doneCount(),ex=weeklyExerciseCount(today()),unfinished=MUTABAAH.filter((_,i)=>!dayData()[i]);
  return `<section class="welcome"><div class="eyebrow">${date(today())}</div><h1>Hari ini adalah kesempatan baru.</h1><p>Langkah kecil yang dijaga setiap hari akan membentuk perubahan besar.</p></section>
- <div class="statgrid">
- <div class="stat"><div class="label">Mutabaah hari ini</div><strong>${n}/16</strong><div class="mini">Amalan terlaksana</div></div>
- <div class="stat"><div class="label">Progres harian</div><strong>${pct()}%</strong><div class="progress"><span style="width:${pct()}%"></span></div></div>
- <div class="stat"><div class="label">Olahraga minggu ini</div><strong>${ex}/1</strong><div class="mini">${ex>=1?'Target mingguan tercapai':'Target minimal 1 kali'}</div></div>
- <div class="stat"><div class="label">Catatan jurnal</div><strong>${d.journals.length}</strong><div class="mini">Tersimpan di arsip</div></div>
- </div>
+ <div class="statgrid"><div class="stat"><div class="label">Mutabaah hari ini</div><strong>${n}/16</strong><div class="mini">Amalan terlaksana</div></div><div class="stat"><div class="label">Progres harian</div><strong>${pct()}%</strong><div class="progress"><span style="width:${pct()}%"></span></div></div><div class="stat"><div class="label">Olahraga minggu ini</div><strong>${ex}/1</strong><div class="mini">${ex>=1?'Target mingguan tercapai':'Target minimal 1 kali'}</div></div><div class="stat"><div class="label">Catatan jurnal</div><strong>${d.journals.length}</strong><div class="mini">Tersimpan di arsip</div></div></div>
  ${box('Pengingat amalan yang belum selesai',unfinished.length?unfinished.slice(0,6).map(x=>`<div class="listitem tiny">○ ${esc(x)}</div>`).join('')+(unfinished.length>6?`<p class="tiny">Dan ${unfinished.length-6} amalan lainnya.</p>`:''):'<p class="muted">Alhamdulillah, semua amalan hari ini sudah dicentang.</p>')}
  <div class="cards">${box('Jurnal Pencatatan',`<p class="muted">Pantau amalan, target, dan evaluasi diri.</p><button class="btn" onclick="go('record')">Buka jurnal</button>`)}${box('Olahraga',`<p class="muted">Target mingguan: minimal 1 kali.</p><button class="btn soft" onclick="go('sport')">Catat olahraga</button>`)}</div>
- ${box('Jurnal terbaru',d.journals.length?d.journals.slice(-2).reverse().map(x=>`<div class="listitem"><b>${esc(x.title||'Catatan harian')}</b><div class="tiny">${date(x.date)}</div><p class="muted">${esc((x.body||'').slice(0,140))}</p></div>`).join(''):'<p class="empty">Belum ada catatan jurnal bebas.</p>')}
- `;
+ ${box('Jurnal terbaru',d.journals.length?d.journals.slice(-2).reverse().map(x=>`<div class="listitem"><b>${esc(x.title||'Catatan harian')}</b><div class="tiny">${date(x.date)}</div><p class="muted">${esc((x.body||'').slice(0,140))}</p></div>`).join(''):'<p class="empty">Belum ada catatan jurnal bebas.</p>')}`;
 }
 function recordPage(){
  let body='';
- if(recordTab==='mutabaah'){
- const day=dayData();
- body=`<div class="row"><div><b>${date(today())}</b><div class="tiny">Checklist harian otomatis mengikuti tanggal.</div></div><span class="pill">${doneCount()}/16 selesai</span></div><div class="progress"><span style="width:${pct()}%"></span></div>${MUTABAAH.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" id="m${i}" ${day[i]?'checked':''} onchange="toggleM(${i},this.checked)"><label for="m${i}">${esc(x)}</label></div>`).join('')}<p class="tiny">Riwayat hari sebelumnya tetap tersimpan dan tidak ikut ter-reset.</p><hr class="divider"><div class="field"><label>Lihat riwayat tanggal</label><input type="date" id="mutDate" value="${today()}" onchange="showMutHistory(this.value)"></div><div id="mutHistory" class="tiny"></div>`;
- }
- if(recordTab==='manifest'){
- body=`<div class="row"><div><b>Target dan kegiatan</b><div class="tiny">Susun kegiatan yang ingin kamu capai.</div></div><button class="btn small" onclick="manifestForm()">＋ Tambah</button></div>${d.manifestations.length?d.manifestations.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" ${x.done?'checked':''} onchange="d.manifestations[${i}].done=this.checked;persist()"><label><b>${esc(x.title)}</b><div class="tiny">${x.date?date(x.date):'Tanpa tanggal'}${x.note?' · '+esc(x.note):''}</div></label><button class="btn danger small" onclick="removeItem('manifestations',${i})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada target. Tambahkan target pertamamu.</p>'}`;
- }
- if(recordTab==='evaluation'){
- const ev=d.evaluations.find(x=>x.date===today())||{};
- body=`<p class="tiny">Isi evaluasi untuk hari ini. Ringkasan mutabaah hari ini: <b>${doneCount()}/16 amalan (${pct()}%)</b>.</p><div class="field"><label>Hal yang sudah dilakukan dengan baik</label><textarea id="evGood" placeholder="Apa yang berjalan baik hari ini?">${esc(ev.good||'')}</textarea></div><div class="field"><label>Kendala atau hal yang belum tercapai</label><textarea id="evHard" placeholder="Apa yang menjadi tantangan?">${esc(ev.hard||'')}</textarea></div><div class="field"><label>Rencana perbaikan</label><textarea id="evPlan" placeholder="Apa yang akan diperbaiki besok?">${esc(ev.plan||'')}</textarea></div><button class="btn" onclick="saveEvaluation()">Simpan evaluasi hari ini</button><hr class="divider"><h2>Arsip evaluasi</h2>${d.evaluations.filter(x=>x.date!==today()).slice().reverse().slice(0,5).map(x=>`<div class="listitem"><b>${date(x.date)}</b><p class="tiny">Baik: ${esc(x.good||'-')}</p><p class="tiny">Kendala: ${esc(x.hard||'-')}</p><p class="tiny">Perbaikan: ${esc(x.plan||'-')}</p></div>`).join('')||'<p class="empty">Belum ada evaluasi sebelumnya.</p>'}`;
- }
- if(recordTab==='journal'){
- body=`<div class="row"><div><b>Catatan jurnal bebas</b><div class="tiny">Arsip jurnal lama tetap dipertahankan.</div></div><button class="btn small" onclick="journalForm()">＋ Tulis</button></div>${d.journals.slice().reverse().map((x,ri)=>{let i=d.journals.length-1-ri;return `<div class="listitem"><div class="row"><b>${esc(x.title||'Catatan harian')}</b><span class="tiny">${date(x.date)}</span></div><p>${esc(x.body||'')}</p>${x.gratitude?`<p class="tiny">Syukur: ${esc(x.gratitude)}</p>`:''}${x.plan?`<p class="tiny">Rencana: ${esc(x.plan)}</p>`:''}<button class="btn danger small" onclick="removeItem('journals',${i})">Hapus</button></div>`}).join('')||'<p class="empty">Belum ada catatan.</p>'}`;
- }
+ if(recordTab==='mutabaah'){const day=dayData();body=`<div class="row"><div><b>${date(today())}</b><div class="tiny">Checklist harian otomatis mengikuti tanggal.</div></div><span class="pill">${doneCount()}/16 selesai</span></div><div class="progress"><span style="width:${pct()}%"></span></div>${MUTABAAH.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" id="m${i}" ${day[i]?'checked':''} onchange="toggleM(${i},this.checked)"><label for="m${i}">${esc(x)}</label></div>`).join('')}<p class="tiny">Riwayat hari sebelumnya tetap tersimpan dan tidak ikut ter-reset.</p><hr class="divider"><div class="field"><label>Lihat riwayat tanggal</label><input type="date" id="mutDate" value="${today()}" onchange="showMutHistory(this.value)"></div><div id="mutHistory" class="tiny"></div>`}
+ if(recordTab==='manifest'){body=`<div class="row"><div><b>Target dan kegiatan</b><div class="tiny">Susun kegiatan yang ingin kamu capai.</div></div><button class="btn small" onclick="manifestForm()">＋ Tambah</button></div>${d.manifestations.length?d.manifestations.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" ${x.done?'checked':''} onchange="d.manifestations[${i}].done=this.checked;persist()"><label><b>${esc(x.title)}</b><div class="tiny">${x.date?date(x.date):'Tanpa tanggal'}${x.note?' · '+esc(x.note):''}</div></label><button class="btn danger small" onclick="removeItem('manifestations',${i})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada target. Tambahkan target pertamamu.</p>'}`}
+ if(recordTab==='evaluation'){const ev=d.evaluations.find(x=>x.date===today())||{};body=`<p class="tiny">Isi evaluasi untuk hari ini. Ringkasan mutabaah hari ini: <b>${doneCount()}/16 amalan (${pct()}%)</b>.</p><div class="field"><label>Hal yang sudah dilakukan dengan baik</label><textarea id="evGood" placeholder="Apa yang berjalan baik hari ini?">${esc(ev.good||'')}</textarea></div><div class="field"><label>Kendala atau hal yang belum tercapai</label><textarea id="evHard" placeholder="Apa yang menjadi tantangan?">${esc(ev.hard||'')}</textarea></div><div class="field"><label>Rencana perbaikan</label><textarea id="evPlan" placeholder="Apa yang akan diperbaiki besok?">${esc(ev.plan||'')}</textarea></div><button class="btn" onclick="saveEvaluation()">Simpan evaluasi hari ini</button><hr class="divider"><h2>Arsip evaluasi</h2>${d.evaluations.filter(x=>x.date!==today()).slice().reverse().slice(0,5).map(x=>`<div class="listitem"><b>${date(x.date)}</b><p class="tiny">Baik: ${esc(x.good||'-')}</p><p class="tiny">Kendala: ${esc(x.hard||'-')}</p><p class="tiny">Perbaikan: ${esc(x.plan||'-')}</p></div>`).join('')||'<p class="empty">Belum ada evaluasi sebelumnya.</p>'}`}
+ if(recordTab==='journal'){body=`<div class="row"><div><b>Catatan jurnal bebas</b><div class="tiny">Arsip jurnal lama tetap dipertahankan.</div></div><button class="btn small" onclick="journalForm()">＋ Tulis</button></div>${d.journals.slice().reverse().map((x,ri)=>{let i=d.journals.length-1-ri;return `<div class="listitem"><div class="row"><b>${esc(x.title||'Catatan harian')}</b><span class="tiny">${date(x.date)}</span></div><p>${esc(x.body||'')}</p>${x.gratitude?`<p class="tiny">Syukur: ${esc(x.gratitude)}</p>`:''}${x.plan?`<p class="tiny">Rencana: ${esc(x.plan)}</p>`:''}<button class="btn danger small" onclick="removeItem('journals',${i})">Hapus</button></div>`}).join('')||'<p class="empty">Belum ada catatan.</p>'}`}
  return `${pageHead('Jurnal Pencatatan','Ruang untuk menjaga kebiasaan, target, dan refleksi harian.')}<div class="tabs"><button class="tab ${recordTab==='mutabaah'?'active':''}" onclick="setRecord('mutabaah')">Mutabaah</button><button class="tab ${recordTab==='manifest'?'active':''}" onclick="setRecord('manifest')">Manifestasi</button><button class="tab ${recordTab==='evaluation'?'active':''}" onclick="setRecord('evaluation')">Evaluasi</button><button class="tab ${recordTab==='journal'?'active':''}" onclick="setRecord('journal')">Catatan Jurnal</button></div>${box(recordTab==='mutabaah'?'Mutabaah Harian':recordTab==='manifest'?'Manifestasi':recordTab==='evaluation'?'Evaluasi Diri':'Arsip Jurnal',body)}`;
 }
 function setRecord(t){recordTab=t;render()}
@@ -125,58 +89,43 @@ function toggleM(i,val){let k=today();d.mutabaah[k]=d.mutabaah[k]||{};if(val)d.m
 function showMutHistory(day){let target=$('#mutHistory');if(!target)return;let obj=d.mutabaah[day]||{};target.innerHTML=`${date(day)} — ${MUTABAAH.filter((_,i)=>obj[i]).length}/16 amalan selesai.`}
 function sportPage(){
  const count=weeklyExerciseCount(today()),start=mondayOf(today()),end=weekDates(today())[6];
- return `${pageHead('Olahraga','Jaga kebugaran dengan target minimal satu kali setiap minggu.','<button class="btn" onclick="exerciseForm()">＋ Catat olahraga</button>')}
- <div class="statgrid"><div class="stat"><div class="label">Target mingguan</div><strong>1 kali</strong><div class="mini">Hari bebas kamu tentukan</div></div><div class="stat"><div class="label">Terlaksana minggu ini</div><strong>${count} kali</strong><div class="mini">${count>=1?'Target tercapai':'Masih ada waktu minggu ini'}</div></div></div>
- ${box('Progres minggu ini',`<div class="row"><b>${date(start)} – ${date(end)}</b><span class="pill">${count>=1?'Tercapai':'Belum tercapai'}</span></div><div class="progress"><span style="width="${count>=1?100:0}%"></span></div><p class="tiny">Perhitungan minggu menggunakan Senin sampai Minggu. Kamu bebas memilih hari olahraga.</p>`)}
- ${box('Riwayat olahraga',d.exercises.length?d.exercises.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((x,ri)=>`<div class="listitem"><div class="row"><b>${esc(x.type)}</b><span class="tiny">${date(x.date)}</span></div><p class="tiny">${esc(x.duration||'-')} menit${x.note?' · '+esc(x.note):''}</p><button class="btn danger small" onclick="removeItem('exercises',${d.exercises.indexOf(x)})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada catatan olahraga.</p>')}`;
+ return `${pageHead('Olahraga','Jaga kebugaran dengan target minimal satu kali setiap minggu.','<button class="btn" onclick="exerciseForm()">＋ Catat olahraga</button>')}<div class="statgrid"><div class="stat"><div class="label">Target mingguan</div><strong>1 kali</strong><div class="mini">Hari bebas kamu tentukan</div></div><div class="stat"><div class="label">Terlaksana minggu ini</div><strong>${count} kali</strong><div class="mini">${count>=1?'Target tercapai':'Masih ada waktu minggu ini'}</div></div></div>
+ ${box('Progres minggu ini',`<div class="row"><b>${date(start)} – ${date(end)}</b><span class="pill">${count>=1?'Tercapai':'Belum tercapai'}</span></div><div class="progress"><span style="width:${count>=1?100:0}%"></span></div><p class="tiny">Perhitungan minggu menggunakan Senin sampai Minggu. Kamu bebas memilih hari olahraga.</p>`)}
+ ${box('Riwayat olahraga',d.exercises.length?d.exercises.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listitem"><div class="row"><b>${esc(x.type)}</b><span class="tiny">${date(x.date)}</span></div><p class="tiny">${esc(x.duration||'-')} menit${x.note?' · '+esc(x.note):''}</p><button class="btn danger small" onclick="removeItem('exercises',${d.exercises.indexOf(x)})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada catatan olahraga.</p>')}`;
 }
 function reportPage(){
- let title=reportTab==='daily'?'Harian':reportTab==='monthly'?'Bulanan':'Tahunan';
- let filterDate=$('#reportDate')?.value||today();
- let key=reportTab==='daily'?filterDate:reportTab==='monthly'?monthKey(filterDate):yearKey(filterDate);
- let days=Object.keys(d.mutabaah).filter(x=>reportTab==='daily'?x===key:reportTab==='monthly'?monthKey(x)===key:yearKey(x)===key).sort();
- let totalChecks=days.reduce((a,x)=>a+doneCount(x),0),possible=days.length*16,avg=possible?Math.round(totalChecks/possible*100):0;
- let txs=d.transactions.filter(x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key);
- let exs=d.exercises.filter(x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key);
- let journals=d.journals.filter(x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key);
- let evaluation=d.evaluations.filter(x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key);
- let financeIn=sum('Pemasukan',txs),financeOut=sum('Pengeluaran',txs);
+ let title=reportTab==='daily'?'Harian':reportTab==='monthly'?'Bulanan':'Tahunan',filterDate=$('#reportDate')?.value||today(),key=reportTab==='daily'?filterDate:reportTab==='monthly'?monthKey(filterDate):yearKey(filterDate);
+ let days=Object.keys(d.mutabaah).filter(x=>reportTab==='daily'?x===key:reportTab==='monthly'?monthKey(x)===key:yearKey(x)===key).sort(),totalChecks=days.reduce((a,x)=>a+doneCount(x),0),possible=days.length*16,avg=possible?Math.round(totalChecks/possible*100):0;
+ let match=x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key;
+ let txs=d.transactions.filter(match),exs=d.exercises.filter(match),journals=d.journals.filter(match),evaluation=d.evaluations.filter(match),financeIn=sum('Pemasukan',txs),financeOut=sum('Pengeluaran',txs);
  let dateInput=`<div class="field"><label>Pilih tanggal acuan laporan ${title.toLowerCase()}</label><input id="reportDate" type="${reportTab==='daily'?'date':reportTab==='monthly'?'month':'date'}" value="${reportTab==='monthly'?key:reportTab==='yearly'?key+'-01-01':key}" onchange="render()"></div>`;
  return `${pageHead('Laporan','Pantau perkembangan ibadah, olahraga, jurnal, dan keuangan.')}<div class="tabs"><button class="tab ${reportTab==='daily'?'active':''}" onclick="setReport('daily')">Harian</button><button class="tab ${reportTab==='monthly'?'active':''}" onclick="setReport('monthly')">Bulanan</button><button class="tab ${reportTab==='yearly'?'active':''}" onclick="setReport('yearly')">Tahunan</button></div>${box('Periode laporan',dateInput)}
  <div class="statgrid"><div class="stat"><div class="label">Rata-rata mutabaah</div><strong>${avg}%</strong><div class="mini">${days.length} hari tercatat</div></div><div class="stat"><div class="label">Olahraga</div><strong>${exs.length} kali</strong><div class="mini">Sesi tercatat</div></div><div class="stat"><div class="label">Pemasukan</div><strong>${rupiah(financeIn)}</strong></div><div class="stat"><div class="label">Pengeluaran</div><strong>${rupiah(financeOut)}</strong></div></div>
  ${box('Ringkasan mutabaah',days.length?`<p>Jumlah amalan yang dicentang: <b>${totalChecks}</b> dari ${possible} kesempatan.</p><div class="progress"><span style="width:${avg}%"></span></div>${days.slice().reverse().slice(0,7).map(x=>`<div class="listitem row"><span>${date(x)}</span><b>${doneCount(x)}/16 (${pct(x)}%)</b></div>`).join('')}`:'<p class="empty">Belum ada data mutabaah pada periode ini.</p>')}
  ${box('Ringkasan olahraga',exs.length?exs.map(x=>`<div class="listitem row"><span>${esc(x.type)}<div class="tiny">${date(x.date)}</div></span><b>${esc(x.duration||'—')} menit</b></div>`).join(''):'<p class="empty">Belum ada olahraga pada periode ini.</p>')}
- ${box('Laporan keuangan',`<div class="row"><span class="green">Pemasukan</span><b class="green">${rupiah(financeIn)}</b></div><div class="row" style="margin-top:9px"><span style="color:var(--red)">Pengeluaran</span><b style="color:var(--red)">${rupiah(financeOut)}</b></div><hr class="divider"><div class="row"><b>Selisih</b><b>${rupiah(financeIn-financeOut)}</b></div>`)}
- ${box('Aktivitas refleksi',`<p>Catatan jurnal: <b>${journals.length}</b></p><p>Evaluasi diri: <b>${evaluation.length}</b></p>`)}
- `;
+ ${box('Laporan keuangan',`<div class="row"><span style="color:var(--green)">Pemasukan</span><b style="color:var(--green)">${rupiah(financeIn)}</b></div><div class="row" style="margin-top:9px"><span style="color:var(--red)">Pengeluaran</span><b style="color:var(--red)">${rupiah(financeOut)}</b></div><hr class="divider"><div class="row"><b>Selisih</b><b>${rupiah(financeIn-financeOut)}</b></div>`)}
+ ${box('Aktivitas refleksi',`<p>Catatan jurnal: <b>${journals.length}</b></p><p>Evaluasi diri: <b>${evaluation.length}</b></p>`)}`;
 }
 function setReport(t){reportTab=t;render()}
-function otherPage(){
- return `${pageHead('Lainnya','Pengaturan dan pengelolaan data pribadi.')}
+function otherPage(){return `${pageHead('Lainnya','Pengaturan dan pengelolaan data pribadi.')}
  ${box('Kalender',`<div class="field"><label>Pilih tanggal</label><input type="date" id="calendarDate" value="${today()}"></div><button class="btn soft" onclick="calendarSummary()">Lihat ringkasan tanggal</button>`)}
  ${box('Backup dan pemulihan data',`<p class="muted">Simpan salinan data secara berkala agar catatan tetap aman jika perangkat berganti.</p><div class="actions"><button class="btn" onclick="backup()">Ekspor backup</button><label class="btn soft">Impor backup<input type="file" hidden accept="application/json" onchange="restore(event)"></label></div>`)}
- ${box('Keamanan',`<p class="muted">PIN mengunci tampilan aplikasi pada browser ini. PIN bukan enkripsi penuh atas file penyimpanan browser.</p><div class="actions"><button class="btn soft" onclick="changePin()">Ubah PIN</button><button class="btn danger" onclick="lockApp()">Kunci sekarang</button></div>`)}
+ ${box('Keamanan',`<p class="muted">PIN digunakan untuk menjaga akses jurnal pribadi ini.</p><div class="actions"><button class="btn soft" onclick="changePin()">Ubah PIN</button></div>`)}
  ${box('Data lama',`<p class="tiny">Catatan kesehatan lama tetap disimpan di data lokal sebagai arsip, meskipun menu Sehat sekarang diganti menjadi Olahraga. Catatan aktivitas lama juga tetap dipertahankan.</p>`)}
- ${box('Hapus semua data',`<p class="muted">Tindakan ini menghapus data jurnal dari browser. Ekspor backup terlebih dahulu jika ingin menyimpan salinan.</p><button class="btn danger" onclick="deleteAll()">Hapus semua data</button>`)}
- `;
-}
-function modal(title,body,onSave,saveLabel='Simpan'){
- $('#overlay').innerHTML=`<div class="modal"><div class="row"><h2>${title}</h2><button class="btn soft small" onclick="closeModal()">Tutup</button></div>${body}<div class="actions" style="margin-top:16px"><button class="btn" id="modalSave">${saveLabel}</button></div></div>`;
- $('#overlay').classList.remove('hidden');$('#modalSave').onclick=onSave;
-}
+ ${box('Hapus semua data',`<p class="muted">Tindakan ini menghapus data jurnal dari browser. Ekspor backup terlebih dahulu jika ingin menyimpan salinan.</p><button class="btn danger" onclick="deleteAll()">Hapus semua data</button>`)}`}
+function modal(title,body,onSave,saveLabel='Simpan'){$('#overlay').innerHTML=`<div class="modal"><div class="row"><h2>${title}</h2><button class="btn soft small" onclick="closeModal()">Tutup</button></div>${body}<div class="actions" style="margin-top:16px"><button class="btn" id="modalSave">${saveLabel}</button></div></div>`;$('#overlay').classList.remove('hidden');$('#modalSave').onclick=onSave}
 function closeModal(){$('#overlay').classList.add('hidden')}
 function val(id){return ($('#'+id)?.value||'').trim()}
 function manifestForm(){modal('Tambah target',`<div class="field"><label>Nama target/kegiatan</label><input id="mfTitle" placeholder="Contoh: Menyelesaikan satu buku"></div><div class="field"><label>Tanggal target (opsional)</label><input id="mfDate" type="date"></div><div class="field"><label>Keterangan (opsional)</label><textarea id="mfNote"></textarea></div>`,()=>{if(!val('mfTitle')){toast('Nama target belum diisi');return}d.manifestations.push({title:val('mfTitle'),date:val('mfDate'),note:val('mfNote'),done:false});persist();closeModal()})}
-function saveEvaluation(){let item={date:today(),good:val('evGood'),hard:val('evHard'),plan:val('evPlan')};let i=d.evaluations.findIndex(x=>x.date===today());if(i>=0)d.evaluations[i]=item;else d.evaluations.push(item);persist();toast('Evaluasi tersimpan')}
+function saveEvaluation(){let item={date:today(),good:val('evGood'),hard:val('evHard'),plan:val('evPlan')},i=d.evaluations.findIndex(x=>x.date===today());if(i>=0)d.evaluations[i]=item;else d.evaluations.push(item);persist();toast('Evaluasi tersimpan')}
 function journalForm(){modal('Tulis jurnal bebas',`<div class="field"><label>Tanggal</label><input id="jDate" type="date" value="${today()}"></div><div class="field"><label>Judul</label><input id="jTitle" placeholder="Hari yang bermakna"></div><div class="field"><label>Cerita hari ini</label><textarea id="jBody"></textarea></div><div class="field"><label>Hal yang disyukuri</label><textarea id="jGrat"></textarea></div><div class="field"><label>Rencana besok</label><textarea id="jPlan"></textarea></div>`,()=>{if(!val('jBody')){toast('Isi cerita jurnal terlebih dahulu');return}d.journals.push({date:val('jDate'),title:val('jTitle')||'Catatan harian',body:val('jBody'),gratitude:val('jGrat'),plan:val('jPlan')});persist();closeModal()})}
 function exerciseForm(){modal('Catat olahraga',`<div class="field"><label>Tanggal olahraga</label><input id="exDate" type="date" value="${today()}"></div><div class="field"><label>Jenis olahraga</label><input id="exType" placeholder="Contoh: Jalan kaki, jogging, bersepeda"></div><div class="field"><label>Durasi (menit)</label><input id="exDuration" type="number" min="1" placeholder="30"></div><div class="field"><label>Catatan (opsional)</label><textarea id="exNote" placeholder="Bagaimana kondisi dan perasaan setelah olahraga?"></textarea></div>`,()=>{if(!val('exType')){toast('Jenis olahraga belum diisi');return}d.exercises.push({date:val('exDate'),type:val('exType'),duration:val('exDuration'),note:val('exNote')});persist();closeModal()})}
 function removeItem(k,i){if(confirm('Hapus catatan ini?')){d[k].splice(i,1);persist()}}
-function calendarSummary(){let x=val('calendarDate');let m=Object.keys(d.mutabaah[x]||{}).length;let j=d.journals.filter(a=>a.date===x).length;let e=d.exercises.filter(a=>a.date===x).length;let t=d.transactions.filter(a=>a.date===x).length;alert(`${date(x)}\nMutabaah: ${m}/16\nJurnal: ${j}\nOlahraga: ${e}\nTransaksi: ${t}`)}
-function backup(){const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-jurnal-harian-pribadi.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function calendarSummary(){let x=val('calendarDate'),m=Object.keys(d.mutabaah[x]||{}).length,j=d.journals.filter(a=>a.date===x).length,e=d.exercises.filter(a=>a.date===x).length,t=d.transactions.filter(a=>a.date===x).length;alert(`${date(x)}\nMutabaah: ${m}/16\nJurnal: ${j}\nOlahraga: ${e}\nTransaksi: ${t}`)}
+function backup(){const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='backup-jurnal-harian-pribadi.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function restore(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.transactions)||!Array.isArray(x.journals))throw Error();d={...d,...x,mutabaah:x.mutabaah||{},manifestations:x.manifestations||[],evaluations:x.evaluations||[],exercises:x.exercises||[],tasks:x.tasks||[],health:x.health||[]};persist();toast('Backup berhasil dipulihkan')}catch(err){toast('File backup tidak valid')}};r.readAsText(f)}
 function deleteAll(){if(!confirm('Yakin ingin menghapus semua data? Ekspor backup terlebih dahulu.'))return;d={transactions:[],journals:[],tasks:[],health:[],mutabaah:{},manifestations:[],evaluations:[],exercises:[]};persist();toast('Semua data dihapus')}
 function changePin(){const old=prompt('Masukkan PIN saat ini');if(old===null)return;if(old!==localStorage.getItem(P)){toast('PIN lama salah');return}const next=prompt('Masukkan PIN baru 6 angka');if(!/^\d{6}$/.test(next||'')){toast('PIN harus terdiri dari 6 angka');return}const confirmPin=prompt('Ulangi PIN baru');if(next!==confirmPin){toast('Konfirmasi PIN tidak sama');return}localStorage.setItem(P,next);toast('PIN berhasil diubah')}
-function lockApp(){unlocked=false;showGate()}
 function showGate(){
  const has=!!localStorage.getItem(P);
  $('#overlay').innerHTML=`<div class="modal pinbox"><div class="pinlogo">✎</div><h2>Jurnal Harian Pribadi</h2><p class="muted">${has?'Masukkan PIN untuk membuka jurnal.':'Buat PIN 6 angka untuk mengamankan jurnal pribadimu.'}</p><div class="field"><input id="pinEntry" class="pininput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"></div><p id="pinError" class="tiny"></p><button class="btn" id="pinGo" style="width:100%">${has?'Buka Jurnal':'Buat PIN'}</button><p class="tiny" style="margin-top:13px">PIN tersimpan di browser perangkat ini.</p></div>`;
@@ -188,8 +137,8 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.add
 showGate();
 </script>
 </body>
-</html>'''
-
+</html>
+'''
 path = Path("/mnt/data/index.html")
 path.write_text(html, encoding="utf-8")
-print(f"Berhasil membuat {path.name} ({path.stat().st_size:,} bytes)")
+print(f"File siap: {path.name} — {path.stat().st_size:,} bytes")
