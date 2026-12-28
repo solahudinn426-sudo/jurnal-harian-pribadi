@@ -1,1 +1,1 @@
-# jurnal-harian-pribadi
+# jurnal-harian
