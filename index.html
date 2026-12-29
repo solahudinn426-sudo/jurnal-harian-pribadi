@@ -1,13 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#183d32">
-<meta name="description" content="Jurnal Harian Muhamad Solahudin">
+<meta name="description" content="Jurnal Harian">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Jurnal Harian Muhamad Solahudin</title>
+<title>Jurnal Harian</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
 :root{--forest:#183d32;--forest2:#245746;--sage:#e5eee7;--cream:#f7f6ef;--paper:#fffefa;--gold:#c6a66b;--ink:#24352e;--muted:#7c8981;--line:#e5e9e2;--red:#b94e45;--green:#397c5a;--shadow:0 12px 34px rgba(28,61,48,.07)}
@@ -82,6 +81,11 @@ main{min-width:0}
 .pinbox{text-align:center}
 .pinlogo{width:56px;height:56px;border-radius:18px;background:var(--forest);color:#fff;display:grid;place-items:center;font-size:30px;margin:0 auto 14px}
 .pininput{text-align:center;font-size:26px;letter-spacing:10px;max-width:240px}
+.status-select{max-width:150px;font-size:12px;padding:7px;border:1px solid var(--line);border-radius:9px;background:white}
+.note-small{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px}
+.goal-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+.goal-step{display:flex;gap:8px;align-items:center;padding:7px 0;font-size:12px}
+.exercise-card{background:#f6f8f3;border-radius:13px;padding:13px;margin:10px 0}
 @media(max-width:850px){
 .layout{grid-template-columns:1fr;padding:18px 14px 90px}
 .sidebar{display:none}
@@ -107,7 +111,7 @@ main{min-width:0}
 </head>
 <body>
 <header class="topbar">
-<div class="brand"><div class="brandmark">✎</div><div>Jurnal Harian Muhamad Solahudin<small>Hidup tertata, hari bermakna.</small></div></div>
+<div class="brand"><div class="brandmark">✎</div><div>Jurnal Harian<small>Hidup tertata, hari bermakna.</small></div></div>
 </header>
 <div class="layout">
 <aside class="sidebar"><div class="side-label">MENU UTAMA</div><div id="sideNav"></div><div class="sidebar-note">Ruang pribadi untuk mencatat perjalanan, menjaga kebiasaan baik, dan bertumbuh setiap hari.</div></aside>
@@ -125,10 +129,30 @@ const DRIVE_FILE_KEY='jhp_drive_file_id_v1';
 const DRIVE_FILE_NAME='Jurnal Harian - Backup.json';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 
-const MUTABAAH=['Sholat Tahajud','Qobliyah Subuh','Sholat 5 waktu berjamaah','Dzikir pagi','Sholat Dhuha','Qobliyah Zuhur','Ba’diyah Zuhur','Qobliyah Ashar','Dzikir sore','Qobliyah Magrib','Ba’diyah Magrib','Qobliyah Isya','Ba’diyah Isya','Tilawah minimal 5 lembar','Membaca buku minimal 1 lembar','Journaling'];
-const MENU=[['home','⌂','Beranda'],['record','▤','Jurnal Pencatatan'],['sport','⌁','Olahraga'],['report','▥','Laporan'],['other','•••','Lainnya']];
+const MUTABAAH=[
+'Sholat Tahajud','Qobliyah Subuh',
+'Sholat berjamaah Subuh','Sholat berjamaah Dzuhur',
+'Sholat berjamaah Ashar','Sholat berjamaah Maghrib',
+'Sholat berjamaah Isya','Dzikir pagi','Sholat Dhuha',
+'Qobliyah Dzuhur','Ba’diyah Dzuhur','Qobliyah Ashar',
+'Dzikir sore','Qobliyah Maghrib','Ba’diyah Maghrib',
+'Qobliyah Isya','Ba’diyah Isya',
+'Tilawah minimal 5 lembar','Membaca buku minimal 1 lembar','Journaling'
+];
+const MENU=[
+['home','⌂','Beranda'],
+['record','▤','Jurnal Pencatatan'],
+['manifest','✧','Manifestasi'],
+['sport','⌁','Olahraga'],
+['report','▥','Laporan'],
+['other','•••','Lainnya']
+];
 
-let d={transactions:[],journals:[],tasks:[],health:[],mutabaah:{},manifestations:[],evaluations:[],exercises:[]};
+let d={
+transactions:[],journals:[],tasks:[],health:[],
+mutabaah:{},manifestations:[],evaluations:[],exercises:[],
+profile:{name:''}
+};
 let page='home',recordTab='mutabaah',reportTab='daily',unlocked=false,driveToken=null;
 
 const $=s=>document.querySelector(s);
@@ -138,7 +162,10 @@ const monthKey=s=>s.slice(0,7),yearKey=s=>s.slice(0,4);
 const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-try{const old=JSON.parse(localStorage.getItem(K)||'{}');d={...d,...old};}catch(e){}
+try{
+const old=JSON.parse(localStorage.getItem(K)||'{}');
+d={...d,...old};
+}catch(e){}
 d.mutabaah=d.mutabaah||{};
 d.manifestations=d.manifestations||[];
 d.evaluations=d.evaluations||[];
@@ -147,17 +174,30 @@ d.transactions=d.transactions||[];
 d.journals=d.journals||[];
 d.tasks=d.tasks||[];
 d.health=d.health||[];
+d.profile=d.profile||{name:''};
+
+/* Migrasi data mutabaah lama tanpa menghapus riwayat. */
+function normalizeMutabaah(){
+Object.keys(d.mutabaah).forEach(day=>{
+const obj=d.mutabaah[day]||{};
+Object.keys(obj).forEach(key=>{
+if(obj[key]===true)obj[key]='done';
+else if(obj[key]===false)delete obj[key];
+});
+});
+}
+normalizeMutabaah();
 
 function persist(){localStorage.setItem(K,JSON.stringify(d));render()}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2800)}
 function sum(type,arr=d.transactions){return arr.filter(x=>x.type===type).reduce((a,x)=>a+(+x.amount||0),0)}
 function dayData(day=today()){return d.mutabaah[day]||{}}
-function doneCount(day=today()){return MUTABAAH.filter((_,i)=>dayData(day)[i]).length}
+function statusOf(day,i){let v=dayData(day)[i];return v==='done'?'done':v==='missed'?'missed':'empty'}
+function doneCount(day=today()){return MUTABAAH.filter((_,i)=>statusOf(day,i)==='done').length}
 function pct(day=today()){return Math.round(doneCount(day)/MUTABAAH.length*100)}
 function mondayOf(s){let dt=new Date(s+'T00:00:00');let day=(dt.getDay()+6)%7;dt.setDate(dt.getDate()-day);return dt.toISOString().slice(0,10)}
 function weekDates(s){let start=mondayOf(s);return Array.from({length:7},(_,i)=>{let x=new Date(start+'T00:00:00');x.setDate(x.getDate()+i);return x.toISOString().slice(0,10)})}
 function weeklyExerciseCount(s){const days=weekDates(s);return d.exercises.filter(x=>days.includes(x.date)).length}
-
 function navHTML(){return MENU.map(([id,ic,label])=>`<button class="navbtn ${page===id?'active':''}" onclick="go('${id}')"><span class="ico">${ic}</span>${label}</button>`).join('')}
 function renderNav(){
 $('#sideNav').innerHTML=navHTML();
@@ -171,6 +211,7 @@ renderNav();
 let out='';
 if(page==='home')out=homePage();
 if(page==='record')out=recordPage();
+if(page==='manifest')out=manifestPage();
 if(page==='sport')out=sportPage();
 if(page==='report')out=reportPage();
 if(page==='other')out=otherPage();
@@ -179,39 +220,47 @@ $('#app').innerHTML=out;
 function go(p){page=p;render()}
 
 function homePage(){
-const n=doneCount(),ex=weeklyExerciseCount(today()),unfinished=MUTABAAH.filter((_,i)=>!dayData()[i]);
-return `<section class="welcome"><div class="eyebrow">${date(today())}</div><h1>Hari ini adalah kesempatan baru.</h1><p>Langkah kecil yang dijaga setiap hari akan membentuk perubahan besar.</p></section>
+const n=doneCount(),ex=weeklyExerciseCount(today()),unfinished=MUTABAAH.filter((x,i)=>statusOf(today(),i)!=='done');
+const name=d.profile.name||'Sahabat';
+return `<section class="welcome"><div class="eyebrow">${date(today())}</div><h1>Assalamu’alaikum, ${esc(name)}.</h1><p>Hari ini adalah kesempatan baru untuk menjadi lebih baik.</p></section>
+${!d.profile.name?box('Kenalan dulu yuk!',`<p class="muted">Masukkan nama untuk ditampilkan di halaman beranda.</p><div class="field"><label>Nama kamu</label><input id="profileName" placeholder="Tulis nama kamu"></div><button class="btn" onclick="saveProfile()">Simpan nama</button>`):''}
 <div class="statgrid">
-<div class="stat"><div class="label">Mutabaah hari ini</div><strong>${n}/16</strong><div class="mini">Amalan terlaksana</div></div>
+<div class="stat"><div class="label">Mutabaah hari ini</div><strong>${n}/${MUTABAAH.length}</strong><div class="mini">Amalan terlaksana</div></div>
 <div class="stat"><div class="label">Progres harian</div><strong>${pct()}%</strong><div class="progress"><span style="width:${pct()}%"></span></div></div>
 <div class="stat"><div class="label">Olahraga minggu ini</div><strong>${ex}/1</strong><div class="mini">${ex>=1?'Target mingguan tercapai':'Target minimal 1 kali'}</div></div>
 <div class="stat"><div class="label">Catatan jurnal</div><strong>${d.journals.length}</strong><div class="mini">Tersimpan di arsip</div></div>
 </div>
-${box('Pengingat amalan yang belum selesai',unfinished.length?unfinished.slice(0,6).map(x=>`<div class="listitem tiny">○ ${esc(x)}</div>`).join('')+(unfinished.length>6?`<p class="tiny">Dan ${unfinished.length-6} amalan lainnya.</p>`:''):'<p class="muted">Alhamdulillah, semua amalan hari ini sudah dicentang.</p>')}
+${box('Pengingat amalan yang belum selesai',unfinished.length?unfinished.slice(0,6).map(x=>`<div class="listitem tiny">○ ${esc(x)}</div>`).join('')+(unfinished.length>6?`<p class="tiny">Dan ${unfinished.length-6} amalan lainnya.</p>`:''):'<p class="muted">Alhamdulillah, semua amalan hari ini sudah dikerjakan.</p>')}
 <div class="cards">
 ${box('Jurnal Pencatatan',`<p class="muted">Pantau amalan, target, dan evaluasi diri.</p><button class="btn" onclick="go('record')">Buka jurnal</button>`)}
 ${box('Olahraga',`<p class="muted">Target mingguan: minimal 1 kali.</p><button class="btn soft" onclick="go('sport')">Catat olahraga</button>`)}
+${box('Manifestasi',`<p class="muted">Kelola impian, target, dan langkah kecilmu.</p><button class="btn gold" onclick="go('manifest')">Buka manifestasi</button>`)}
 </div>
 ${box('Jurnal terbaru',d.journals.length?d.journals.slice(-2).reverse().map(x=>`<div class="listitem"><b>${esc(x.title||'Catatan harian')}</b><div class="tiny">${date(x.date)}</div><p class="muted">${esc((x.body||'').slice(0,140))}</p></div>`).join(''):'<p class="empty">Belum ada catatan jurnal bebas.</p>')}`;
+}
+function saveProfile(){
+const n=val('profileName');
+if(!n){toast('Nama belum diisi');return}
+d.profile.name=n;persist();toast('Nama berhasil disimpan');
 }
 
 function recordPage(){
 let body='';
 if(recordTab==='mutabaah'){
 const day=dayData();
-body=`<div class="row"><div><b>${date(today())}</b><div class="tiny">Checklist harian otomatis mengikuti tanggal.</div></div><span class="pill">${doneCount()}/16 selesai</span></div>
+body=`<div class="row"><div><b>${date(today())}</b><div class="tiny">Pilih status setiap amalan. Riwayat tersimpan per tanggal.</div></div><span class="pill">${doneCount()}/${MUTABAAH.length} dikerjakan</span></div>
 <div class="progress"><span style="width:${pct()}%"></span></div>
-${MUTABAAH.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" id="m${i}" ${day[i]?'checked':''} onchange="toggleM(${i},this.checked)"><label for="m${i}">${esc(x)}</label></div>`).join('')}
-<p class="tiny">Riwayat hari sebelumnya tetap tersimpan dan tidak ikut ter-reset.</p>
+<div class="tiny">Hijau: dikerjakan · Merah: tidak dikerjakan · Abu-abu: belum diisi</div>
+${MUTABAAH.map((x,i)=>{
+let st=statusOf(today(),i),note=day[i]&&typeof day[i]==='object'?day[i].note||'':'';
+return `<div class="listitem"><div class="row"><b>${i+1}. ${esc(x)}</b><select class="status-select" onchange="setMutStatus(${i},this.value)"><option value="empty" ${st==='empty'?'selected':''}>Belum diisi</option><option value="done" ${st==='done'?'selected':''}>Dikerjakan</option><option value="missed" ${st==='missed'?'selected':''}>Tidak dikerjakan</option></select></div><input class="note-small" placeholder="Catatan amalan (opsional)" value="${esc(note)}" onchange="setMutNote(${i},this.value)"></div>`;
+}).join('')}
+<p class="tiny">Checklist dan catatan hari ini tersimpan otomatis. Riwayat hari sebelumnya tetap tersimpan.</p>
 <hr class="divider"><div class="field"><label>Lihat riwayat tanggal</label><input type="date" id="mutDate" value="${today()}" onchange="showMutHistory(this.value)"></div><div id="mutHistory" class="tiny"></div>`;
-}
-if(recordTab==='manifest'){
-body=`<div class="row"><div><b>Target dan kegiatan</b><div class="tiny">Susun kegiatan yang ingin kamu capai.</div></div><button class="btn small" onclick="manifestForm()">＋ Tambah</button></div>
-${d.manifestations.length?d.manifestations.map((x,i)=>`<div class="listitem checkrow"><input type="checkbox" ${x.done?'checked':''} onchange="d.manifestations[${i}].done=this.checked;persist()"><label><b>${esc(x.title)}</b><div class="tiny">${x.date?date(x.date):'Tanpa tanggal'}${x.note?' · '+esc(x.note):''}</div></label><button class="btn danger small" onclick="removeItem('manifestations',${i})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada target. Tambahkan target pertamamu.</p>'}`;
 }
 if(recordTab==='evaluation'){
 const ev=d.evaluations.find(x=>x.date===today())||{};
-body=`<p class="tiny">Isi evaluasi untuk hari ini. Ringkasan mutabaah hari ini: <b>${doneCount()}/16 amalan (${pct()}%)</b>.</p>
+body=`<p class="tiny">Isi evaluasi untuk hari ini. Ringkasan mutabaah hari ini: <b>${doneCount()}/${MUTABAAH.length} amalan (${pct()}%)</b>.</p>
 <div class="field"><label>Hal yang sudah dilakukan dengan baik</label><textarea id="evGood" placeholder="Apa yang berjalan baik hari ini?">${esc(ev.good||'')}</textarea></div>
 <div class="field"><label>Kendala atau hal yang belum tercapai</label><textarea id="evHard" placeholder="Apa yang menjadi tantangan?">${esc(ev.hard||'')}</textarea></div>
 <div class="field"><label>Rencana perbaikan</label><textarea id="evPlan" placeholder="Apa yang akan diperbaiki besok?">${esc(ev.plan||'')}</textarea></div>
@@ -222,24 +271,66 @@ if(recordTab==='journal'){
 body=`<div class="row"><div><b>Catatan jurnal bebas</b><div class="tiny">Arsip jurnal lama tetap dipertahankan.</div></div><button class="btn small" onclick="journalForm()">＋ Tulis</button></div>
 ${d.journals.slice().reverse().map((x,ri)=>{let i=d.journals.length-1-ri;return `<div class="listitem"><div class="row"><b>${esc(x.title||'Catatan harian')}</b><span class="tiny">${date(x.date)}</span></div><p>${esc(x.body||'')}</p>${x.gratitude?`<p class="tiny">Syukur: ${esc(x.gratitude)}</p>`:''}${x.plan?`<p class="tiny">Rencana: ${esc(x.plan)}</p>`:''}<button class="btn danger small" onclick="removeItem('journals',${i})">Hapus</button></div>`}).join('')||'<p class="empty">Belum ada catatan.</p>'}`;
 }
-return `${pageHead('Jurnal Pencatatan','Ruang untuk menjaga kebiasaan, target, dan refleksi harian.')}
+return `${pageHead('Jurnal Pencatatan','Ruang untuk menjaga kebiasaan dan refleksi harian.')}
 <div class="tabs">
 <button class="tab ${recordTab==='mutabaah'?'active':''}" onclick="setRecord('mutabaah')">Mutabaah</button>
-<button class="tab ${recordTab==='manifest'?'active':''}" onclick="setRecord('manifest')">Manifestasi</button>
 <button class="tab ${recordTab==='evaluation'?'active':''}" onclick="setRecord('evaluation')">Evaluasi</button>
 <button class="tab ${recordTab==='journal'?'active':''}" onclick="setRecord('journal')">Catatan Jurnal</button>
-</div>${box(recordTab==='mutabaah'?'Mutabaah Harian':recordTab==='manifest'?'Manifestasi':recordTab==='evaluation'?'Evaluasi Diri':'Arsip Jurnal',body)}`;
+</div>${box(recordTab==='mutabaah'?'Mutabaah Harian':recordTab==='evaluation'?'Evaluasi Diri':'Arsip Jurnal',body)}`;
 }
 function setRecord(t){recordTab=t;render()}
-function toggleM(i,val){let k=today();d.mutabaah[k]=d.mutabaah[k]||{};if(val)d.mutabaah[k][i]=true;else delete d.mutabaah[k][i];persist()}
-function showMutHistory(day){let target=$('#mutHistory');if(!target)return;let obj=d.mutabaah[day]||{};target.innerHTML=`${date(day)} — ${MUTABAAH.filter((_,i)=>obj[i]).length}/16 amalan selesai.`}
+function setMutStatus(i,status){
+let k=today();d.mutabaah[k]=d.mutabaah[k]||{};
+let old=d.mutabaah[k][i],note=old&&typeof old==='object'?old.note:'';
+if(status==='empty'&&!note)delete d.mutabaah[k][i];
+else d.mutabaah[k][i]={status,note};
+persist();
+}
+function setMutNote(i,note){
+let k=today();d.mutabaah[k]=d.mutabaah[k]||{};
+let old=d.mutabaah[k][i],status=typeof old==='string'?old:old?.status||'empty';
+if(status==='empty'&&!note)delete d.mutabaah[k][i];
+else d.mutabaah[k][i]={status,note};
+persist();
+}
+function showMutHistory(day){
+let target=$('#mutHistory');if(!target)return;
+let obj=d.mutabaah[day]||{},done=0,missed=0,empty=0;
+MUTABAAH.forEach((_,i)=>{
+let v=obj[i],st=typeof v==='string'?v:v?.status||'empty';
+if(st==='done')done++;else if(st==='missed')missed++;else empty++;
+});
+target.innerHTML=`<p><b>${date(day)}</b></p><p>Dikerjakan: ${done} · Tidak dikerjakan: ${missed} · Belum diisi: ${empty}</p>`;
+}
+
+function manifestPage(){
+return `${pageHead('Manifestasi','Susun impian, tujuan, dan langkah nyata untuk mencapainya.','<button class="btn" onclick="manifestForm()">＋ Tambah target</button>')}
+${box('Target aktif',d.manifestations.filter(x=>!x.done).length?d.manifestations.map((x,i)=>({x,i})).filter(a=>!a.x.done).map(({x,i})=>`
+<div class="goal-card"><div class="row"><b>${esc(x.title)}</b><button class="btn danger small" onclick="removeItem('manifestations',${i})">Hapus</button></div>
+<div class="tiny">${x.date?`Target: ${date(x.date)}`:'Tanpa batas tanggal'} ${x.category?'· '+esc(x.category):''}</div>
+${x.note?`<p class="muted">${esc(x.note)}</p>`:''}
+${(x.steps||[]).map((s,j)=>`<label class="goal-step"><input type="checkbox" ${s.done?'checked':''} onchange="toggleGoalStep(${i},${j},this.checked)"> ${esc(s.text)}</label>`).join('')}
+<div class="progress"><span style="width:${goalProgress(x)}%"></span></div><div class="tiny">Progres langkah: ${goalProgress(x)}%</div>
+<button class="btn soft small" onclick="finishGoal(${i})">Tandai selesai</button>
+</div>`).join(''):'<p class="empty">Belum ada target aktif. Tambahkan impian atau tujuan pertamamu.</p>')}
+${box('Target selesai',d.manifestations.filter(x=>x.done).length?d.manifestations.map((x,i)=>({x,i})).filter(a=>a.x.done).map(({x,i})=>`<div class="listitem"><b>✓ ${esc(x.title)}</b><div class="tiny">${x.date?date(x.date):'Tanpa tanggal'}</div><button class="btn soft small" onclick="reopenGoal(${i})">Aktifkan kembali</button></div>`).join(''):'<p class="empty">Target yang selesai akan muncul di sini.</p>')}`;
+}
+function goalProgress(x){
+let steps=x.steps||[];
+return steps.length?Math.round(steps.filter(s=>s.done).length/steps.length*100):(x.done?100:0);
+}
+function toggleGoalStep(i,j,v){d.manifestations[i].steps[j].done=v;persist()}
+function finishGoal(i){d.manifestations[i].done=true;persist();toast('Target ditandai selesai')}
+function reopenGoal(i){d.manifestations[i].done=false;persist()}
 
 function sportPage(){
 const count=weeklyExerciseCount(today()),start=mondayOf(today()),end=weekDates(today())[6];
+const totalMinutes=d.exercises.filter(x=>weekDates(today()).includes(x.date)).reduce((a,x)=>a+(+x.duration||0),0);
+const types=['Jalan kaki','Jogging','Lari','Bersepeda','Workout','Senam','Renang','Badminton','Futsal','Lainnya'];
 return `${pageHead('Olahraga','Jaga kebugaran dengan target minimal satu kali setiap minggu.','<button class="btn" onclick="exerciseForm()">＋ Catat olahraga</button>')}
-<div class="statgrid"><div class="stat"><div class="label">Target mingguan</div><strong>1 kali</strong><div class="mini">Hari bebas kamu tentukan</div></div><div class="stat"><div class="label">Terlaksana minggu ini</div><strong>${count} kali</strong><div class="mini">${count>=1?'Target tercapai':'Masih ada waktu minggu ini'}</div></div></div>
+<div class="statgrid"><div class="stat"><div class="label">Target mingguan</div><strong>1 kali</strong><div class="mini">Hari bebas kamu tentukan</div></div><div class="stat"><div class="label">Terlaksana minggu ini</div><strong>${count} kali</strong><div class="mini">${count>=1?'Target tercapai':'Masih ada waktu minggu ini'}</div></div><div class="stat"><div class="label">Durasi minggu ini</div><strong>${totalMinutes}</strong><div class="mini">Menit berolahraga</div></div></div>
 ${box('Progres minggu ini',`<div class="row"><b>${date(start)} – ${date(end)}</b><span class="pill">${count>=1?'Tercapai':'Belum tercapai'}</span></div><div class="progress"><span style="width:${count>=1?100:0}%"></span></div><p class="tiny">Perhitungan minggu menggunakan Senin sampai Minggu. Kamu bebas memilih hari olahraga.</p>`)}
-${box('Riwayat olahraga',d.exercises.length?d.exercises.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listitem"><div class="row"><b>${esc(x.type)}</b><span class="tiny">${date(x.date)}</span></div><p class="tiny">${esc(x.duration||'-')} menit${x.note?' · '+esc(x.note):''}</p><button class="btn danger small" onclick="removeItem('exercises',${d.exercises.indexOf(x)})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada catatan olahraga.</p>')}`;
+${box('Riwayat olahraga',d.exercises.length?d.exercises.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="exercise-card"><div class="row"><b>${esc(x.type)}</b><span class="tiny">${date(x.date)}</span></div><p class="tiny">Durasi: ${esc(x.duration||'-')} menit · Intensitas: ${esc(x.intensity||'Tidak dicatat')}</p>${x.note?`<p class="muted">${esc(x.note)}</p>`:''}<button class="btn danger small" onclick="removeItem('exercises',${d.exercises.indexOf(x)})">Hapus</button></div>`).join(''):'<p class="empty">Belum ada catatan olahraga.</p>')}`;
 }
 
 function reportPage(){
@@ -247,7 +338,7 @@ let title=reportTab==='daily'?'Harian':reportTab==='monthly'?'Bulanan':'Tahunan'
 let filterDate=$('#reportDate')?.value||today();
 let key=reportTab==='daily'?filterDate:reportTab==='monthly'?monthKey(filterDate):yearKey(filterDate);
 let days=Object.keys(d.mutabaah).filter(x=>reportTab==='daily'?x===key:reportTab==='monthly'?monthKey(x)===key:yearKey(x)===key).sort();
-let totalChecks=days.reduce((a,x)=>a+doneCount(x),0),possible=days.length*16,avg=possible?Math.round(totalChecks/possible*100):0;
+let totalChecks=days.reduce((a,x)=>a+doneCount(x),0),possible=days.length*MUTABAAH.length,avg=possible?Math.round(totalChecks/possible*100):0;
 let match=x=>reportTab==='daily'?x.date===key:reportTab==='monthly'?monthKey(x.date)===key:yearKey(x.date)===key;
 let txs=d.transactions.filter(match),exs=d.exercises.filter(match),journals=d.journals.filter(match),evaluation=d.evaluations.filter(match);
 let financeIn=sum('Pemasukan',txs),financeOut=sum('Pengeluaran',txs);
@@ -256,7 +347,7 @@ return `${pageHead('Laporan','Pantau perkembangan ibadah, olahraga, jurnal, dan 
 <div class="tabs"><button class="tab ${reportTab==='daily'?'active':''}" onclick="setReport('daily')">Harian</button><button class="tab ${reportTab==='monthly'?'active':''}" onclick="setReport('monthly')">Bulanan</button><button class="tab ${reportTab==='yearly'?'active':''}" onclick="setReport('yearly')">Tahunan</button></div>
 ${box('Periode laporan',dateInput)}
 <div class="statgrid"><div class="stat"><div class="label">Rata-rata mutabaah</div><strong>${avg}%</strong><div class="mini">${days.length} hari tercatat</div></div><div class="stat"><div class="label">Olahraga</div><strong>${exs.length} kali</strong><div class="mini">Sesi tercatat</div></div><div class="stat"><div class="label">Pemasukan</div><strong>${rupiah(financeIn)}</strong></div><div class="stat"><div class="label">Pengeluaran</div><strong>${rupiah(financeOut)}</strong></div></div>
-${box('Ringkasan mutabaah',days.length?`<p>Jumlah amalan yang dicentang: <b>${totalChecks}</b> dari ${possible} kesempatan.</p><div class="progress"><span style="width:${avg}%"></span></div>${days.slice().reverse().slice(0,7).map(x=>`<div class="listitem row"><span>${date(x)}</span><b>${doneCount(x)}/16 (${pct(x)}%)</b></div>`).join('')}`:'<p class="empty">Belum ada data mutabaah pada periode ini.</p>')}
+${box('Ringkasan mutabaah',days.length?`<p>Jumlah amalan yang dikerjakan: <b>${totalChecks}</b> dari ${possible} kesempatan.</p><div class="progress"><span style="width:${avg}%"></span></div>${days.slice().reverse().slice(0,7).map(x=>`<div class="listitem row"><span>${date(x)}</span><b>${doneCount(x)}/${MUTABAAH.length} (${pct(x)}%)</b></div>`).join('')}`:'<p class="empty">Belum ada data mutabaah pada periode ini.</p>')}
 ${box('Ringkasan olahraga',exs.length?exs.map(x=>`<div class="listitem row"><span>${esc(x.type)}<div class="tiny">${date(x.date)}</div></span><b>${esc(x.duration||'—')} menit</b></div>`).join(''):'<p class="empty">Belum ada olahraga pada periode ini.</p>')}
 ${box('Laporan keuangan',`<div class="row"><span style="color:var(--green)">Pemasukan</span><b style="color:var(--green)">${rupiah(financeIn)}</b></div><div class="row" style="margin-top:9px"><span style="color:var(--red)">Pengeluaran</span><b style="color:var(--red)">${rupiah(financeOut)}</b></div><hr class="divider"><div class="row"><b>Selisih</b><b>${rupiah(financeIn-financeOut)}</b></div>`)}
 ${box('Aktivitas refleksi',`<p>Catatan jurnal: <b>${journals.length}</b></p><p>Evaluasi diri: <b>${evaluation.length}</b></p>`)}`;
@@ -273,7 +364,6 @@ ${box('Sinkronisasi Google Drive',`
 <div class="actions"><button class="btn" onclick="saveToDrive()">Simpan ke Google Drive</button><button class="btn soft" onclick="restoreFromDrive()">Pulihkan dari Google Drive</button></div>
 <p class="tiny" style="margin-top:12px">Setiap akun Google memiliki file backup sendiri. Penyimpanan baru akan menggantikan file backup sebelumnya di akun tersebut.</p>`)}
 ${box('Keamanan',`<p class="muted">PIN digunakan untuk menjaga akses jurnal pribadi ini.</p><div class="actions"><button class="btn soft" onclick="changePin()">Ubah PIN</button></div>`)}
-${box('Data lama',`<p class="tiny">Catatan kesehatan lama tetap disimpan di data lokal sebagai arsip, meskipun menu Sehat sekarang diganti menjadi Olahraga. Catatan aktivitas lama juga tetap dipertahankan.</p>`)}
 ${box('Hapus semua data',`<p class="muted">Tindakan ini menghapus data jurnal dari browser. Ekspor backup terlebih dahulu jika ingin menyimpan salinan.</p><button class="btn danger" onclick="deleteAll()">Hapus semua data</button>`)}`;
 }
 
@@ -286,9 +376,14 @@ function closeModal(){$('#overlay').classList.add('hidden')}
 function val(id){return ($('#'+id)?.value||'').trim()}
 
 function manifestForm(){
-modal('Tambah target',`<div class="field"><label>Nama target/kegiatan</label><input id="mfTitle" placeholder="Contoh: Menyelesaikan satu buku"></div><div class="field"><label>Tanggal target (opsional)</label><input id="mfDate" type="date"></div><div class="field"><label>Keterangan (opsional)</label><textarea id="mfNote"></textarea></div>`,()=>{
+modal('Tambah target',`<div class="field"><label>Nama target/kegiatan</label><input id="mfTitle" placeholder="Contoh: Menyelesaikan satu buku"></div>
+<div class="field"><label>Kategori</label><select id="mfCategory"><option>Pribadi</option><option>Ibadah</option><option>Pendidikan</option><option>Karier</option><option>Keluarga</option><option>Keuangan</option><option>Lainnya</option></select></div>
+<div class="field"><label>Tanggal target (opsional)</label><input id="mfDate" type="date"></div>
+<div class="field"><label>Keterangan (opsional)</label><textarea id="mfNote"></textarea></div>
+<div class="field"><label>Langkah-langkah (pisahkan setiap langkah dengan baris baru)</label><textarea id="mfSteps" placeholder="Contoh: Membuat jadwal&#10;Mulai belajar&#10;Evaluasi progres"></textarea></div>`,()=>{
 if(!val('mfTitle')){toast('Nama target belum diisi');return}
-d.manifestations.push({title:val('mfTitle'),date:val('mfDate'),note:val('mfNote'),done:false});
+let steps=val('mfSteps').split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:false}));
+d.manifestations.push({title:val('mfTitle'),category:val('mfCategory'),date:val('mfDate'),note:val('mfNote'),steps,done:false});
 persist();closeModal();
 });
 }
@@ -306,21 +401,25 @@ persist();closeModal();
 });
 }
 function exerciseForm(){
-modal('Catat olahraga',`<div class="field"><label>Tanggal olahraga</label><input id="exDate" type="date" value="${today()}"></div><div class="field"><label>Jenis olahraga</label><input id="exType" placeholder="Contoh: Jalan kaki, jogging, bersepeda"></div><div class="field"><label>Durasi (menit)</label><input id="exDuration" type="number" min="1" placeholder="30"></div><div class="field"><label>Catatan (opsional)</label><textarea id="exNote" placeholder="Bagaimana kondisi dan perasaan setelah olahraga?"></textarea></div>`,()=>{
-if(!val('exType')){toast('Jenis olahraga belum diisi');return}
-d.exercises.push({date:val('exDate'),type:val('exType'),duration:val('exDuration'),note:val('exNote')});
+modal('Catat olahraga',`<div class="field"><label>Tanggal olahraga</label><input id="exDate" type="date" value="${today()}"></div>
+<div class="field"><label>Jenis olahraga</label><select id="exType"><option value="">Pilih olahraga</option><option>Jalan kaki</option><option>Jogging</option><option>Lari</option><option>Bersepeda</option><option>Workout</option><option>Senam</option><option>Renang</option><option>Badminton</option><option>Futsal</option><option>Lainnya</option></select></div>
+<div class="field"><label>Durasi (menit)</label><input id="exDuration" type="number" min="1" placeholder="30"></div>
+<div class="field"><label>Intensitas</label><select id="exIntensity"><option>Ringan</option><option>Sedang</option><option>Berat</option></select></div>
+<div class="field"><label>Catatan kondisi tubuh / perasaan setelah olahraga</label><textarea id="exNote" placeholder="Bagaimana kondisi dan perasaan setelah olahraga?"></textarea></div>`,()=>{
+if(!val('exType')){toast('Jenis olahraga belum dipilih');return}
+d.exercises.push({date:val('exDate'),type:val('exType'),duration:val('exDuration'),intensity:val('exIntensity'),note:val('exNote')});
 persist();closeModal();
 });
 }
 function removeItem(k,i){if(confirm('Hapus catatan ini?')){d[k].splice(i,1);persist()}}
 function calendarSummary(){
-let x=val('calendarDate'),m=Object.keys(d.mutabaah[x]||{}).length,j=d.journals.filter(a=>a.date===x).length,e=d.exercises.filter(a=>a.date===x).length,t=d.transactions.filter(a=>a.date===x).length;
-alert(`${date(x)}\nMutabaah: ${m}/16\nJurnal: ${j}\nOlahraga: ${e}\nTransaksi: ${t}`);
+let x=val('calendarDate'),m=doneCount(x),j=d.journals.filter(a=>a.date===x).length,e=d.exercises.filter(a=>a.date===x).length,t=d.transactions.filter(a=>a.date===x).length;
+alert(`${date(x)}\nMutabaah: ${m}/${MUTABAAH.length}\nJurnal: ${j}\nOlahraga: ${e}\nTransaksi: ${t}`);
 }
 function backup(){
 const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob),a=document.createElement('a');
-a.href=url;a.download='backup-jurnal-harian-pribadi.json';
+a.href=url;a.download='backup-jurnal-harian.json';
 document.body.appendChild(a);a.click();a.remove();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -331,8 +430,8 @@ r.onload=()=>{
 try{
 const x=JSON.parse(r.result);
 if(!Array.isArray(x.transactions)||!Array.isArray(x.journals))throw Error();
-d={...d,...x,mutabaah:x.mutabaah||{},manifestations:x.manifestations||[],evaluations:x.evaluations||[],exercises:x.exercises||[],tasks:x.tasks||[],health:x.health||[]};
-persist();toast('Backup berhasil dipulihkan');
+d={...d,...x,mutabaah:x.mutabaah||{},manifestations:x.manifestations||[],evaluations:x.evaluations||[],exercises:x.exercises||[],tasks:x.tasks||[],health:x.health||[],profile:x.profile||{name:''}};
+normalizeMutabaah();persist();toast('Backup berhasil dipulihkan');
 }catch(err){toast('File backup tidak valid')}
 e.target.value='';
 };
@@ -340,7 +439,7 @@ r.readAsText(f);
 }
 function deleteAll(){
 if(!confirm('Yakin ingin menghapus semua data? Ekspor backup terlebih dahulu.'))return;
-d={transactions:[],journals:[],tasks:[],health:[],mutabaah:{},manifestations:[],evaluations:[],exercises:[]};
+d={transactions:[],journals:[],tasks:[],health:[],mutabaah:{},manifestations:[],evaluations:[],exercises:[],profile:{name:''}};
 persist();toast('Semua data dihapus');
 }
 function changePin(){
@@ -400,9 +499,8 @@ return result.files?.[0]||null;
 async function getExistingDriveFile(){
 let fileId=localStorage.getItem(DRIVE_FILE_KEY);
 if(fileId){
-try{
-return await driveRequest('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,name');
-}catch(e){localStorage.removeItem(DRIVE_FILE_KEY)}
+try{return await driveRequest('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?fields=id,name')}
+catch(e){localStorage.removeItem(DRIVE_FILE_KEY)}
 }
 const file=await findDriveFile();
 if(file)localStorage.setItem(DRIVE_FILE_KEY,file.id);
@@ -438,7 +536,6 @@ toast(error.message||'Gagal menyimpan ke Google Drive.');
 async function restoreFromDrive(){
 if(!confirm('Pulihkan data dari Google Drive? Data jurnal yang sekarang ada di browser akan digantikan. Ekspor backup lokal terlebih dahulu jika belum dilakukan.'))return;
 try{
-/* Unduh salinan lokal terlebih dahulu sebelum data diganti. */
 backup();
 toast('Menghubungkan akun Google...');
 await getDriveToken();
@@ -448,7 +545,8 @@ const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeUR
 if(!response.ok)throw new Error('Gagal mengambil file backup dari Google Drive.');
 const restored=await response.json();
 if(!restored||!Array.isArray(restored.transactions)||!Array.isArray(restored.journals))throw new Error('Isi backup tidak valid.');
-d={...d,...restored,mutabaah:restored.mutabaah||{},manifestations:restored.manifestations||[],evaluations:restored.evaluations||[],exercises:restored.exercises||[],tasks:restored.tasks||[],health:restored.health||[]};
+d={...d,...restored,mutabaah:restored.mutabaah||{},manifestations:restored.manifestations||[],evaluations:restored.evaluations||[],exercises:restored.exercises||[],tasks:restored.tasks||[],health:restored.health||[],profile:restored.profile||{name:''}};
+normalizeMutabaah();
 persist();
 const status=$('#driveStatus');
 if(status)status.textContent='Data berhasil dipulihkan dari Google Drive.';
@@ -461,7 +559,7 @@ toast(error.message||'Gagal memulihkan data.');
 
 function showGate(){
 const has=!!localStorage.getItem(P);
-$('#overlay').innerHTML=`<div class="modal pinbox"><div class="pinlogo">✎</div><h2>Jurnal Harian Muhamad Solahudin</h2><p class="muted">${has?'Masukkan PIN untuk membuka jurnal.':'Buat PIN 6 angka untuk mengamankan jurnal pribadimu.'}</p><div class="field"><input id="pinEntry" class="pininput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"></div><p id="pinError" class="tiny"></p><button class="btn" id="pinGo" style="width:100%">${has?'Buka Jurnal':'Buat PIN'}</button><p class="tiny" style="margin-top:13px">PIN tersimpan di browser perangkat ini.</p></div>`;
+$('#overlay').innerHTML=`<div class="modal pinbox"><div class="pinlogo">✎</div><h2>Jurnal Harian</h2><p class="muted">${has?'Masukkan PIN untuk membuka jurnal.':'Buat PIN 6 angka untuk mengamankan jurnal pribadimu.'}</p><div class="field"><input id="pinEntry" class="pininput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off"></div><p id="pinError" class="tiny"></p><button class="btn" id="pinGo" style="width:100%">${has?'Buka Jurnal':'Buat PIN'}</button><p class="tiny" style="margin-top:13px">PIN tersimpan di browser perangkat ini.</p></div>`;
 $('#overlay').classList.remove('hidden');
 const enter=()=>{
 const pin=$('#pinEntry').value;
