@@ -171,49 +171,631 @@ main{min-width:0}
 <nav class="bottomnav" id="bottomNav"></nav>
 <div id="overlay" class="overlay hidden"></div>
 <div id="toast" class="toast hidden"></div>
+
 <script>
 'use strict';
-const STORE='jhp_data_v1', PINKEY='jhp_pin_v1';
-const today=()=>new Date().toISOString().slice(0,10);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data=load(), page='home', toastTimer;
-function fresh(){return {journals:[],mutabaah:{},mutabaahItems:['Salat tepat waktu','Membaca Al-Qur’an',' olahraga','Belajar','Membantu orang lain'],manifestations:[],exercises:[],sportTarget:1,profile:{name:''}}}
-function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch{return fresh()}}
-function save(){localStorage.setItem(STORE,JSON.stringify(data));}
-function notify(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),2400)}
-const nav=[['home','⌂','Beranda'],['mutabaah','✓','Mutabaah'],['journal','✎','Jurnal Harian'],['goals','◎','Target & Manifestasi'],['sport','♧','Olahraga'],['report','▥','Laporan'],['settings','⚙','Pengaturan']];
-function go(p){page=p;render()}
-function shell(){document.getElementById('sideNav').innerHTML=nav.map(([id,ic,n])=>`<button class="navbtn ${page===id?'active':''}" onclick="go('${id}')"><span class="ico">${ic}</span>${n}</button>`).join('');document.getElementById('bottomNav').innerHTML=nav.filter(x=>['home','mutabaah','journal','sport','settings'].includes(x[0])).map(([id,ic,n])=>`<button class="${page===id?'active':''}" onclick="go('${id}')"><b>${ic}</b>${n}</button>`).join('')}
-function head(t,d=''){return `<div class="pagehead"><div><h1>${t}</h1><p class="sub">${d}</p></div></div>`}
-function dateLabel(d){return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
-function home(){let done=Object.values(data.mutabaah[today()]||{}).filter(Boolean).length,total=data.mutabaahItems.length,pct=total?Math.round(done/total*100):0;let week=Array.from({length:7},(_,i)=>{let x=new Date();x.setDate(x.getDate()-6+i);let k=x.toISOString().slice(0,10);return {k,n:Object.values(data.mutabaah[k]||{}).filter(Boolean).length}});return `<section class="dashboard-welcome"><div class="eyebrow">RUANG BERTUMBUH</div><h1>Assalamu’alaikum${data.profile.name?'، '+esc(data.profile.name):''}</h1><p>Setiap hari adalah kesempatan untuk menjadi lebih baik.</p></section><div class="statgrid"><div class="stat"><div class="label">Kebiasaan hari ini</div><strong>${done}/${total}</strong><div class="mini">Selesai dilakukan</div></div><div class="stat"><div class="label">Catatan jurnal</div><strong>${data.journals.length}</strong><div class="mini">Total tulisan</div></div><div class="stat"><div class="label">Target aktif</div><strong>${data.manifestations.filter(x=>!x.done).length}</strong><div class="mini">Belum tercapai</div></div><div class="stat"><div class="label">Olahraga minggu ini</div><strong>${week.reduce((a,b)=>a+b.n,0)}</strong><div class="mini">Catatan aktivitas</div></div></div><div class="dashboard-grid"><section class="dashboard-card"><h2>Mutabaah hari ini</h2><div class="dash-progress"><div class="progress-circle" style="--progress:${pct*3.6}deg"><strong>${pct}%</strong></div><div><b>${done} dari ${total} kebiasaan</b><p class="tiny">Terus jaga konsistensi, sedikit demi sedikit.</p></div></div><button class="btn soft" onclick="go('mutabaah')">Isi mutabaah</button></section><section class="dashboard-card"><h2>Aktivitas 7 hari</h2><div class="dash-bars">${week.map(x=>`<div class="dash-bar-item"><div class="dash-bar"><span style="height:${Math.max(4,x.n*20)}%"></span></div><small>${new Date(x.k+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short'})}</small></div>`).join('')}</div></section></div><section class="dashboard-card"><h2>Akses cepat</h2><div class="quick-actions"><button class="quick-action" onclick="go('journal')"><span>✎</span>Tulis jurnal</button><button class="quick-action" onclick="go('mutabaah')"><span>✓</span>Mutabaah</button><button class="quick-action" onclick="go('goals')"><span>◎</span>Target</button><button class="quick-action" onclick="go('sport')"><span>♧</span>Olahraga</button></div></section><section class="dashboard-card"><h2>Jurnal terbaru</h2>${data.journals.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(j=>`<div class="listitem"><b>${esc(j.title)}</b><div class="tiny">${dateLabel(j.date)}</div><p class="sub">${esc(j.body.slice(0,130))}</p></div>`).join('')||'<div class="empty">Belum ada catatan. Mulai tulis perjalanan harianmu.</div>'}</section>`}
-function mutabaah(){let state=data.mutabaah[today()]||{};return head('Mutabaah Harian','Catat kebiasaan baik yang kamu lakukan hari ini.')+`<section class="card"><div class="row"><h2>Kebiasaan hari ini</h2><span class="pill">${dateLabel(today())}</span></div>${data.mutabaahItems.map((x,i)=>`<div class="listitem row"><label><input type="checkbox" ${state[i]?'checked':''} onchange="toggleHabit(${i},this.checked)"> ${esc(x)}</label><span class="tiny">${state[i]?'Selesai':'Belum'}</span></div>`).join('')}<hr class="divider"><div class="field"><label>Tambah kebiasaan</label><div class="row"><input id="habitNew" placeholder="Contoh: Membaca 10 halaman"><button class="btn" onclick="addHabit()">Tambah</button></div></div></section>`}
-function journal(){return head('Jurnal Harian','Tuliskan pengalaman, rasa syukur, dan pelajaran hari ini.')+`<section class="card"><h2>Catatan baru</h2><div class="field"><label>Tanggal</label><input id="jdate" type="date" value="${today()}"></div><div class="field"><label>Judul</label><input id="jtitle" placeholder="Apa yang ingin kamu catat?"></div><div class="field"><label>Isi jurnal</label><textarea id="jbody" placeholder="Ceritakan harimu..."></textarea></div><button class="btn" onclick="addJournal()">Simpan jurnal</button></section><section class="card"><h2>Riwayat jurnal</h2>${data.journals.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(j=>`<article class="listitem"><div class="row"><b>${esc(j.title)}</b><button class="btn danger small" onclick="delJournal('${j.id}')">Hapus</button></div><div class="tiny">${dateLabel(j.date)}</div><p>${esc(j.body).replace(/\n/g,'<br>')}</p></article>`).join('')||'<div class="empty">Belum ada jurnal.</div>'}</section>`}
-function goals(){return head('Target & Manifestasi','Ubah harapan menjadi langkah nyata yang bisa dikerjakan.')+`<section class="card"><h2>Tambah target</h2><div class="field"><label>Nama target</label><input id="goalName" placeholder="Contoh: Konsisten belajar"></div><div class="field"><label>Langkah kecil</label><textarea id="goalStep" placeholder="Apa langkah pertama yang akan dilakukan?"></textarea></div><button class="btn" onclick="addGoal()">Simpan target</button></section><section class="card"><h2>Daftar target</h2>${data.manifestations.map(g=>`<div class="goal-card"><div class="row"><b>${esc(g.name)}</b><label class="tiny"><input type="checkbox" ${g.done?'checked':''} onchange="finishGoal('${g.id}',this.checked)"> Tercapai</label></div><p class="sub">${esc(g.step)}</p><button class="btn danger small" onclick="delGoal('${g.id}')">Hapus</button></div>`).join('')||'<div class="empty">Belum ada target yang ditambahkan.</div>'}</section>`}
-function sport(){let target=Math.max(1,Math.min(14,Number(data.sportTarget)||1)),count=data.exercises.filter(x=>x.date>=weekStart()).length;return head('Olahraga','Bangun kebiasaan menjaga kebugaran.')+`<section class="card"><div class="row"><div><h2>Target mingguan</h2><strong style="font-size:25px;color:var(--forest)">${count}/${target} kali</strong></div><button class="btn soft" onclick="setTarget()">Atur target</button></div><div class="progress"><span style="width:${Math.min(100,count/target*100)}%"></span></div><p class="tiny">Target dihitung dari Senin sampai Minggu.</p></section><section class="card"><h2>Tambah aktivitas olahraga</h2><div class="fieldgrid"><div class="field"><label>Tanggal</label><input id="sdate" type="date" value="${today()}"></div><div class="field"><label>Aktivitas</label><input id="sname" placeholder="Jalan kaki, lari..."></div></div><div class="field"><label>Durasi (menit)</label><input id="sduration" type="number" min="1" placeholder="30"></div><button class="btn" onclick="addSport()">Simpan aktivitas</button></section><section class="card"><h2>Riwayat olahraga</h2>${data.exercises.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listitem row"><div><b>${esc(x.name)}</b><div class="tiny">${dateLabel(x.date)} · ${x.duration||'-'} menit</div></div><button class="btn danger small" onclick="delSport('${x.id}')">Hapus</button></div>`).join('')||'<div class="empty">Belum ada aktivitas olahraga.</div>'}</section>`}
-function weekStart(){let d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.toISOString().slice(0,10)}
-function report(){let days=Object.keys(data.mutabaah),checks=days.reduce((n,k)=>n+Object.values(data.mutabaah[k]).filter(Boolean).length,0);return head('Laporan Pengembangan Diri','Ringkasan aktivitas dan perkembanganmu.')+`<div class="statgrid"><div class="stat"><div class="label">Hari tercatat</div><strong>${days.length}</strong></div><div class="stat"><div class="label">Kebiasaan selesai</div><strong>${checks}</strong></div><div class="stat"><div class="label">Jurnal ditulis</div><strong>${data.journals.length}</strong></div><div class="stat"><div class="label">Olahraga</div><strong>${data.exercises.length}</strong></div></div><section class="card"><h2>Target pengembangan diri</h2>${data.manifestations.map(g=>`<div class="listitem row"><span>${esc(g.name)}</span><span class="pill">${g.done?'Tercapai':'Berproses'}</span></div>`).join('')||'<div class="empty">Belum ada target.</div>'}</section>`}
-function settings(){return head('Pengaturan','Kelola profil, keamanan PIN, dan cadangan data.')+`<section class="card"><h2>Profil</h2><div class="field"><label>Nama panggilan</label><input id="profileName" value="${esc(data.profile.name)}" placeholder="Nama kamu"></div><button class="btn" onclick="saveProfile()">Simpan profil</button></section><section class="card"><h2>Keamanan PIN</h2><p class="sub">PIN melindungi tampilan aplikasi pada perangkat ini.</p><div class="field"><label>PIN baru (4–8 angka)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN"></div><button class="btn" onclick="changePin()">Simpan PIN</button><button class="btn soft" onclick="removePin()">Nonaktifkan PIN</button></section><section class="card"><h2>Cadangan data</h2><p class="sub">Unduh file JSON untuk menyimpan cadangan. Impor file ini untuk memulihkan data.</p><div class="actions"><button class="btn" onclick="backup()">Unduh backup</button><label class="btn soft">Pulihkan backup<input type="file" accept="application/json,.json" hidden onchange="restore(event)"></label></div><hr class="divider"><button class="btn danger" onclick="resetData()">Hapus seluruh data aplikasi</button></section>`}
-function render(){shell();let content={home,mutabaah,journal,goals,sport,report,settings}[page]();document.getElementById('app').innerHTML=content}
-function toggleHabit(i,v){data.mutabaah[today()]??={};data.mutabaah[today()][i]=v;save();render()}
-function addHabit(){let v=document.getElementById('habitNew').value.trim();if(!v)return notify('Isi nama kebiasaan terlebih dahulu.');data.mutabaahItems.push(v);save();render();notify('Kebiasaan ditambahkan.')}
-function addJournal(){let date=document.getElementById('jdate').value,title=document.getElementById('jtitle').value.trim(),body=document.getElementById('jbody').value.trim();if(!title||!body)return notify('Judul dan isi jurnal harus diisi.');data.journals.push({id:crypto.randomUUID(),date,title,body});save();render();notify('Jurnal tersimpan.')}
-function delJournal(id){if(confirm('Hapus jurnal ini?')){data.journals=data.journals.filter(x=>x.id!==id);save();render()}}
-function addGoal(){let name=document.getElementById('goalName').value.trim(),step=document.getElementById('goalStep').value.trim();if(!name)return notify('Nama target harus diisi.');data.manifestations.push({id:crypto.randomUUID(),name,step,done:false});save();render();notify('Target ditambahkan.')}
-function finishGoal(id,v){let x=data.manifestations.find(x=>x.id===id);if(x)x.done=v;save();render()}
-function delGoal(id){if(confirm('Hapus target ini?')){data.manifestations=data.manifestations.filter(x=>x.id!==id);save();render()}}
-function setTarget(){let v=prompt('Target olahraga per minggu (1–14 kali):',data.sportTarget||1);if(v===null)return;v=Number(v);if(!Number.isInteger(v)||v<1||v>14)return notify('Masukkan angka 1 sampai 14.');data.sportTarget=v;save();render();notify('Target mingguan diperbarui.')}
-function addSport(){let date=document.getElementById('sdate').value,name=document.getElementById('sname').value.trim(),duration=Number(document.getElementById('sduration').value);if(!name||!date)return notify('Tanggal dan aktivitas harus diisi.');data.exercises.push({id:crypto.randomUUID(),date,name,duration});save();render();notify('Aktivitas olahraga tersimpan.')}
-function delSport(id){if(confirm('Hapus aktivitas ini?')){data.exercises=data.exercises.filter(x=>x.id!==id);save();render()}}
-function saveProfile(){data.profile.name=document.getElementById('profileName').value.trim();save();render();notify('Profil disimpan.')}
-function changePin(){let p=document.getElementById('newPin').value;if(!/^\d{4,8}$/.test(p))return notify('PIN harus 4–8 angka.');localStorage.setItem(PINKEY,p);notify('PIN berhasil diatur.')}
-function removePin(){if(confirm('Nonaktifkan PIN?')){localStorage.removeItem(PINKEY);notify('PIN dinonaktifkan.')}}
-function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-jurnal-harian-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=='object')throw Error();data={...fresh(),...x,profile:x.profile||{name:''}};save();render();notify('Backup berhasil dipulihkan.')}catch{notify('File backup tidak valid.')}};r.readAsText(f)}
-function resetData(){if(confirm('Semua jurnal, mutabaah, target, dan olahraga akan dihapus. Lanjutkan?')){data=fresh();save();render();notify('Data aplikasi dihapus.')}}
-function unlock(){let pin=localStorage.getItem(PINKEY);if(!pin){render();return}document.getElementById('overlay').classList.remove('hidden');document.getElementById('overlay').innerHTML=`<div class="modal pinbox"><div class="pinlogo">✎</div><h2>Jurnal Harian</h2><p class="sub">Masukkan PIN untuk membuka jurnalmu.</p><div class="field"><input id="pinEntry" class="pininput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')checkPin()"></div><button class="btn" onclick="checkPin()">Buka Jurnal</button><p class="tiny" id="pinError"></p></div>`}
-function checkPin(){if(document.getElementById('pinEntry').value===localStorage.getItem(PINKEY)){document.getElementById('overlay').classList.add('hidden');render()}else document.getElementById('pinError').textContent='PIN tidak sesuai.'}
-if(!data.sportTarget)data.sportTarget=1;save();unlock();
+
+const STORE = 'jhp_data_v1';
+const PINKEY = 'jhp_pin_v1';
+
+const today = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+};
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[c]));
+
+let data = load();
+let page = 'home';
+let toastTimer;
+
+function fresh() {
+    return {
+        journals: [],
+        mutabaah: {},
+        mutabaahItems: [
+            'Salat tepat waktu',
+            'Membaca Al-Qur’an',
+            'Olahraga',
+            'Belajar',
+            'Membantu orang lain'
+        ],
+        manifestations: [],
+        exercises: [],
+        sportTarget: 1,
+        profile: { name: '' }
+    };
+}
+
+function load() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+        return {
+            ...fresh(),
+            ...saved,
+            profile: { name: '', ...(saved.profile || {}) },
+            sportTarget: Number(saved.sportTarget) || 1
+        };
+    } catch (e) {
+        console.error('Gagal membaca data:', e);
+        return fresh();
+    }
+}
+
+function save() {
+    try {
+        localStorage.setItem(STORE, JSON.stringify(data));
+    } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+        notify('Data gagal disimpan di browser.');
+    }
+}
+
+function notify(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+const nav = [
+    ['home', '⌂', 'Beranda'],
+    ['mutabaah', '✓', 'Mutabaah'],
+    ['journal', '✎', 'Jurnal Harian'],
+    ['goals', '◎', 'Target & Manifestasi'],
+    ['sport', '♧', 'Olahraga'],
+    ['report', '▥', 'Laporan'],
+    ['settings', '⚙', 'Pengaturan']
+];
+
+function go(p) {
+    page = p;
+    render();
+}
+
+function shell() {
+    document.getElementById('sideNav').innerHTML = nav.map(([id, icon, name]) =>
+        `<button class="navbtn ${page === id ? 'active' : ''}" onclick="go('${id}')">
+            <span class="ico">${icon}</span>${name}
+        </button>`
+    ).join('');
+
+    document.getElementById('bottomNav').innerHTML =
+        nav.filter(x => ['home', 'mutabaah', 'journal', 'sport', 'settings'].includes(x[0]))
+        .map(([id, icon, name]) =>
+            `<button class="${page === id ? 'active' : ''}" onclick="go('${id}')">
+                <b>${icon}</b>${name}
+            </button>`
+        ).join('');
+}
+
+function head(title, description = '') {
+    return `<div class="pagehead">
+        <div><h1>${title}</h1><p class="sub">${description}</p></div>
+    </div>`;
+}
+
+function dateLabel(date) {
+    return new Date(date + 'T00:00:00').toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+function home() {
+    const done = Object.values(data.mutabaah[today()] || {}).filter(Boolean).length;
+    const total = data.mutabaahItems.length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+
+    const week = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date();
+        d.setDate(d.getDate() - 6 + i);
+        const key = todayFromDate(d);
+        return {
+            k: key,
+            n: Object.values(data.mutabaah[key] || {}).filter(Boolean).length
+        };
+    });
+
+    return `
+    <section class="dashboard-welcome">
+        <div class="eyebrow">RUANG BERTUMBUH</div>
+        <h1>Assalamu’alaikum${data.profile.name ? ', ' + esc(data.profile.name) : ''}</h1>
+        <p>Setiap hari adalah kesempatan untuk menjadi lebih baik.</p>
+    </section>
+
+    <div class="statgrid">
+        <div class="stat"><div class="label">Kebiasaan hari ini</div><strong>${done}/${total}</strong><div class="mini">Selesai dilakukan</div></div>
+        <div class="stat"><div class="label">Catatan jurnal</div><strong>${data.journals.length}</strong><div class="mini">Total tulisan</div></div>
+        <div class="stat"><div class="label">Target aktif</div><strong>${data.manifestations.filter(x => !x.done).length}</strong><div class="mini">Belum tercapai</div></div>
+        <div class="stat"><div class="label">Olahraga minggu ini</div><strong>${data.exercises.filter(x => x.date >= weekStart()).length}</strong><div class="mini">Catatan aktivitas</div></div>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="dashboard-card">
+            <h2>Mutabaah hari ini</h2>
+            <div class="dash-progress">
+                <div class="progress-circle" style="--progress:${pct * 3.6}deg"><strong>${pct}%</strong></div>
+                <div><b>${done} dari ${total} kebiasaan</b><p class="tiny">Terus jaga konsistensi.</p></div>
+            </div>
+            <button class="btn soft" onclick="go('mutabaah')">Isi mutabaah</button>
+        </section>
+
+        <section class="dashboard-card">
+            <h2>Aktivitas 7 hari</h2>
+            <div class="dash-bars">
+                ${week.map(x => `
+                    <div class="dash-bar-item">
+                        <div class="dash-bar"><span style="height:${Math.max(4, x.n * 20)}%"></span></div>
+                        <small>${new Date(x.k + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' })}</small>
+                    </div>`).join('')}
+            </div>
+        </section>
+    </div>
+
+    <section class="dashboard-card">
+        <h2>Akses cepat</h2>
+        <div class="quick-actions">
+            <button class="quick-action" onclick="go('journal')"><span>✎</span>Tulis jurnal</button>
+            <button class="quick-action" onclick="go('mutabaah')"><span>✓</span>Mutabaah</button>
+            <button class="quick-action" onclick="go('goals')"><span>◎</span>Target</button>
+            <button class="quick-action" onclick="go('sport')"><span>♧</span>Olahraga</button>
+        </div>
+    </section>
+
+    <section class="dashboard-card">
+        <h2>Jurnal terbaru</h2>
+        ${data.journals.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(j => `
+            <div class="listitem">
+                <b>${esc(j.title)}</b>
+                <div class="tiny">${dateLabel(j.date)}</div>
+                <p class="sub">${esc((j.body || '').slice(0, 130))}</p>
+            </div>`).join('') || '<div class="empty">Belum ada catatan jurnal.</div>'}
+    </section>`;
+}
+
+function todayFromDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function mutabaah() {
+    const state = data.mutabaah[today()] || {};
+
+    return head('Mutabaah Harian', 'Catat kebiasaan baik yang kamu lakukan hari ini.') +
+    `<section class="card">
+        <div class="row"><h2>Kebiasaan hari ini</h2><span class="pill">${dateLabel(today())}</span></div>
+        ${data.mutabaahItems.map((item, i) => `
+            <div class="listitem row">
+                <label><input type="checkbox" ${state[i] ? 'checked' : ''} onchange="toggleHabit(${i}, this.checked)"> ${esc(item)}</label>
+                <span class="tiny">${state[i] ? 'Selesai' : 'Belum'}</span>
+            </div>`).join('')}
+        <hr class="divider">
+        <div class="field">
+            <label>Tambah kebiasaan</label>
+            <div class="row">
+                <input id="habitNew" placeholder="Contoh: Membaca 10 halaman">
+                <button class="btn" onclick="addHabit()">Tambah</button>
+            </div>
+        </div>
+    </section>`;
+}
+
+function journal() {
+    return head('Jurnal Harian', 'Tuliskan pengalaman, rasa syukur, dan pelajaran hari ini.') +
+    `<section class="card">
+        <h2>Catatan baru</h2>
+        <div class="field"><label>Tanggal</label><input id="jdate" type="date" value="${today()}"></div>
+        <div class="field"><label>Judul</label><input id="jtitle" placeholder="Apa yang ingin kamu catat?"></div>
+        <div class="field"><label>Isi jurnal</label><textarea id="jbody" placeholder="Ceritakan harimu..."></textarea></div>
+        <button class="btn" onclick="addJournal()">Simpan jurnal</button>
+    </section>
+    <section class="card">
+        <h2>Riwayat jurnal</h2>
+        ${data.journals.slice().sort((a, b) => b.date.localeCompare(a.date)).map(j => `
+            <article class="listitem">
+                <div class="row"><b>${esc(j.title)}</b><button class="btn danger small" onclick="delJournal('${j.id}')">Hapus</button></div>
+                <div class="tiny">${dateLabel(j.date)}</div>
+                <p>${esc(j.body).replace(/\n/g, '<br>')}</p>
+            </article>`).join('') || '<div class="empty">Belum ada jurnal.</div>'}
+    </section>`;
+}
+
+function goals() {
+    return head('Target & Manifestasi', 'Ubah harapan menjadi langkah nyata.') +
+    `<section class="card">
+        <h2>Tambah target</h2>
+        <div class="field"><label>Nama target</label><input id="goalName" placeholder="Contoh: Konsisten belajar"></div>
+        <div class="field"><label>Langkah kecil</label><textarea id="goalStep" placeholder="Apa langkah pertama yang akan dilakukan?"></textarea></div>
+        <button class="btn" onclick="addGoal()">Simpan target</button>
+    </section>
+    <section class="card">
+        <h2>Daftar target</h2>
+        ${data.manifestations.map(g => `
+            <div class="goal-card">
+                <div class="row"><b>${esc(g.name)}</b>
+                <label class="tiny"><input type="checkbox" ${g.done ? 'checked' : ''} onchange="finishGoal('${g.id}', this.checked)"> Tercapai</label></div>
+                <p class="sub">${esc(g.step)}</p>
+                <button class="btn danger small" onclick="delGoal('${g.id}')">Hapus</button>
+            </div>`).join('') || '<div class="empty">Belum ada target.</div>'}
+    </section>`;
+}
+
+function weekStart() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return todayFromDate(d);
+}
+
+function sport() {
+    const target = Math.max(1, Math.min(14, Number(data.sportTarget) || 1));
+    const count = data.exercises.filter(x => x.date >= weekStart()).length;
+
+    return head('Olahraga', 'Bangun kebiasaan menjaga kebugaran.') +
+    `<section class="card">
+        <div class="row">
+            <div><h2>Target mingguan</h2><strong style="font-size:25px;color:var(--forest)">${count}/${target} kali</strong></div>
+            <button class="btn soft" onclick="setTarget()">Atur target</button>
+        </div>
+        <div class="progress"><span style="width:${Math.min(100, count / target * 100)}%"></span></div>
+        <p class="tiny">Target dihitung dari Senin sampai Minggu.</p>
+    </section>
+    <section class="card">
+        <h2>Tambah aktivitas olahraga</h2>
+        <div class="fieldgrid">
+            <div class="field"><label>Tanggal</label><input id="sdate" type="date" value="${today()}"></div>
+            <div class="field"><label>Aktivitas</label><input id="sname" placeholder="Jalan kaki, lari..."></div>
+        </div>
+        <div class="field"><label>Durasi (menit)</label><input id="sduration" type="number" min="1" placeholder="30"></div>
+        <button class="btn" onclick="addSport()">Simpan aktivitas</button>
+    </section>
+    <section class="card">
+        <h2>Riwayat olahraga</h2>
+        ${data.exercises.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `
+            <div class="listitem row">
+                <div><b>${esc(x.name)}</b><div class="tiny">${dateLabel(x.date)} · ${x.duration || '-'} menit</div></div>
+                <button class="btn danger small" onclick="delSport('${x.id}')">Hapus</button>
+            </div>`).join('') || '<div class="empty">Belum ada aktivitas olahraga.</div>'}
+    </section>`;
+}
+
+function report() {
+    const days = Object.keys(data.mutabaah);
+    const checks = days.reduce((n, k) => n + Object.values(data.mutabaah[k]).filter(Boolean).length, 0);
+
+    return head('Laporan Pengembangan Diri', 'Ringkasan aktivitas dan perkembanganmu.') +
+    `<div class="statgrid">
+        <div class="stat"><div class="label">Hari tercatat</div><strong>${days.length}</strong></div>
+        <div class="stat"><div class="label">Kebiasaan selesai</div><strong>${checks}</strong></div>
+        <div class="stat"><div class="label">Jurnal ditulis</div><strong>${data.journals.length}</strong></div>
+        <div class="stat"><div class="label">Olahraga</div><strong>${data.exercises.length}</strong></div>
+    </div>
+    <section class="card">
+        <h2>Target pengembangan diri</h2>
+        ${data.manifestations.map(g => `
+            <div class="listitem row"><span>${esc(g.name)}</span><span class="pill">${g.done ? 'Tercapai' : 'Berproses'}</span></div>
+        `).join('') || '<div class="empty">Belum ada target.</div>'}
+    </section>`;
+}
+
+function settings() {
+    return head('Pengaturan', 'Kelola profil, keamanan PIN, dan cadangan data.') +
+    `<section class="card">
+        <h2>Profil</h2>
+        <div class="field"><label>Nama panggilan</label><input id="profileName" value="${esc(data.profile.name)}" placeholder="Nama kamu"></div>
+        <button class="btn" onclick="saveProfile()">Simpan profil</button>
+    </section>
+    <section class="card">
+        <h2>Keamanan PIN</h2>
+        <p class="sub">PIN melindungi tampilan aplikasi pada perangkat ini.</p>
+        <div class="field"><label>PIN baru (4–8 angka)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN"></div>
+        <button class="btn" onclick="changePin()">Simpan PIN</button>
+        <button class="btn soft" onclick="removePin()">Nonaktifkan PIN</button>
+    </section>
+    <section class="card">
+        <h2>Cadangan data</h2>
+        <p class="sub">Unduh file JSON untuk menyimpan cadangan. Impor file ini untuk memulihkan data.</p>
+        <div class="actions">
+            <button class="btn" onclick="backup()">Unduh backup</button>
+            <label class="btn soft">Pulihkan backup<input type="file" accept="application/json,.json" hidden onchange="restore(event)"></label>
+        </div>
+        <hr class="divider">
+        <button class="btn danger" onclick="resetData()">Hapus seluruh data aplikasi</button>
+    </section>`;
+}
+
+function render() {
+    shell();
+    const pages = { home, mutabaah, journal, goals, sport, report, settings };
+    document.getElementById('app').innerHTML = pages[page]();
+}
+
+function toggleHabit(i, value) {
+    data.mutabaah[today()] ??= {};
+    data.mutabaah[today()][i] = value;
+    save();
+    render();
+}
+
+function addHabit() {
+    const input = document.getElementById('habitNew');
+    const value = input.value.trim();
+    if (!value) return notify('Isi nama kebiasaan terlebih dahulu.');
+    data.mutabaahItems.push(value);
+    save();
+    render();
+    notify('Kebiasaan ditambahkan.');
+}
+
+function addJournal() {
+    const date = document.getElementById('jdate').value;
+    const title = document.getElementById('jtitle').value.trim();
+    const body = document.getElementById('jbody').value.trim();
+
+    if (!title || !body) return notify('Judul dan isi jurnal harus diisi.');
+
+    data.journals.push({
+        id: crypto.randomUUID(),
+        date,
+        title,
+        body
+    });
+
+    save();
+    render();
+    notify('Jurnal tersimpan.');
+}
+
+function delJournal(id) {
+    if (!confirm('Hapus jurnal ini?')) return;
+    data.journals = data.journals.filter(x => x.id !== id);
+    save();
+    render();
+}
+
+function addGoal() {
+    const name = document.getElementById('goalName').value.trim();
+    const step = document.getElementById('goalStep').value.trim();
+
+    if (!name) return notify('Nama target harus diisi.');
+
+    data.manifestations.push({
+        id: crypto.randomUUID(),
+        name,
+        step,
+        done: false
+    });
+
+    save();
+    render();
+    notify('Target ditambahkan.');
+}
+
+function finishGoal(id, value) {
+    const goal = data.manifestations.find(x => x.id === id);
+    if (goal) goal.done = value;
+    save();
+    render();
+}
+
+function delGoal(id) {
+    if (!confirm('Hapus target ini?')) return;
+    data.manifestations = data.manifestations.filter(x => x.id !== id);
+    save();
+    render();
+}
+
+function setTarget() {
+    let value = prompt('Target olahraga per minggu (1–14 kali):', data.sportTarget || 1);
+    if (value === null) return;
+
+    value = Number(value);
+    if (!Number.isInteger(value) || value < 1 || value > 14) {
+        return notify('Masukkan angka 1 sampai 14.');
+    }
+
+    data.sportTarget = value;
+    save();
+    render();
+    notify('Target mingguan diperbarui.');
+}
+
+function addSport() {
+    const date = document.getElementById('sdate').value;
+    const name = document.getElementById('sname').value.trim();
+    const duration = Number(document.getElementById('sduration').value);
+
+    if (!name || !date) return notify('Tanggal dan aktivitas harus diisi.');
+
+    data.exercises.push({
+        id: crypto.randomUUID(),
+        date,
+        name,
+        duration
+    });
+
+    save();
+    render();
+    notify('Aktivitas olahraga tersimpan.');
+}
+
+function delSport(id) {
+    if (!confirm('Hapus aktivitas ini?')) return;
+    data.exercises = data.exercises.filter(x => x.id !== id);
+    save();
+    render();
+}
+
+function saveProfile() {
+    data.profile.name = document.getElementById('profileName').value.trim();
+    save();
+    render();
+    notify('Profil disimpan.');
+}
+
+function changePin() {
+    const pin = document.getElementById('newPin').value.trim();
+
+    if (!/^\d{4,8}$/.test(pin)) {
+        return notify('PIN harus 4–8 angka.');
+    }
+
+    localStorage.setItem(PINKEY, pin);
+    document.getElementById('newPin').value = '';
+    notify('PIN berhasil diatur.');
+}
+
+function removePin() {
+    if (!confirm('Nonaktifkan PIN?')) return;
+    localStorage.removeItem(PINKEY);
+    notify('PIN dinonaktifkan.');
+}
+
+function backup() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json'
+    });
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'backup-jurnal-harian-' + today() + '.json';
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function restore(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        try {
+            const saved = JSON.parse(reader.result);
+            if (!saved || typeof saved !== 'object') throw Error();
+
+            data = {
+                ...fresh(),
+                ...saved,
+                profile: { name: '', ...(saved.profile || {}) }
+            };
+
+            save();
+            render();
+            notify('Backup berhasil dipulihkan.');
+        } catch (e) {
+            notify('File backup tidak valid.');
+        }
+    };
+
+    reader.readAsText(file);
+}
+
+function resetData() {
+    if (!confirm('Semua jurnal, mutabaah, target, dan olahraga akan dihapus. Lanjutkan?')) return;
+
+    data = fresh();
+    save();
+    render();
+    notify('Data aplikasi dihapus.');
+}
+
+function unlock() {
+    const savedPin = localStorage.getItem(PINKEY);
+    const overlay = document.getElementById('overlay');
+
+    if (!overlay) return;
+
+    if (!savedPin) {
+        overlay.classList.add('hidden');
+        render();
+        return;
+    }
+
+    overlay.classList.remove('hidden');
+
+    overlay.innerHTML = `
+        <div class="modal pinbox">
+            <div class="pinlogo">✎</div>
+            <h2>Jurnal Harian</h2>
+            <p class="sub">Masukkan PIN untuk membuka jurnalmu.</p>
+            <div class="field">
+                <input
+                    id="pinEntry"
+                    class="pininput"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    placeholder="••••"
+                    autocomplete="off"
+                >
+            </div>
+            <button class="btn" id="pinButton">Buka Jurnal</button>
+            <p class="tiny" id="pinError"></p>
+        </div>
+    `;
+
+    const input = document.getElementById('pinEntry');
+    const button = document.getElementById('pinButton');
+
+    button.addEventListener('click', checkPin);
+
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') checkPin();
+    });
+
+    input.focus();
+}
+
+function checkPin() {
+    const input = document.getElementById('pinEntry');
+    const error = document.getElementById('pinError');
+
+    if (!input || !error) return;
+
+    const entered = input.value.trim();
+    const savedPin = localStorage.getItem(PINKEY);
+
+    if (!savedPin) {
+        document.getElementById('overlay').classList.add('hidden');
+        render();
+        return;
+    }
+
+    if (entered === savedPin) {
+        document.getElementById('overlay').classList.add('hidden');
+        render();
+    } else {
+        error.textContent = 'PIN tidak sesuai. Silakan coba lagi.';
+        input.value = '';
+        input.focus();
+    }
+}
+
+// Jalankan aplikasi
+if (!Number.isFinite(Number(data.sportTarget)) || Number(data.sportTarget) < 1) {
+    data.sportTarget = 1;
+}
+
+save();
+unlock();
 </script>
+
 </body>
 </html>
