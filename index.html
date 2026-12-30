@@ -789,10 +789,12 @@ function checkPin() {
 }
 
 // Jalankan aplikasi
-document.getElementById('app').innerHTML =
-    '<h1 style="padding:30px;color:green">JAVASCRIPT BERJALAN</h1>';
+if (!Number.isFinite(Number(data.sportTarget)) || Number(data.sportTarget) < 1) {
+    data.sportTarget = 1;
+}
 
-console.log('TES JAVASCRIPT BERHASIL');
+save();
+render();
 </script>
 
 </body>
